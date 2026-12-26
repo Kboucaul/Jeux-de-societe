@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Entraîneur Odin</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0d3d42">
-<meta name="claude:search" content="Jeu de cartes jouable en français pour apprendre Odin, le jeu de défausse viking, contre des adversaires simulés. Trois niveaux, de 2 à 6 joueurs, avec un coach qui conseille avant ou critique après chaque coup, risques et chiffres à l’appui, ou un mode sans aide avec bilan de fin de manche. Un onglet analyse une vraie main saisie à la main, un autre résume règles et stratégie. Décor de fjord, cartes colorées, aide de jeu, simulateur, tutoriel.">
+<meta name="claude:search" content="Jeu de cartes jouable en français pour apprendre Odin, le jeu de défausse viking, contre des adversaires simulés. Trois niveaux, de 2 à 6 joueurs, avec un coach qui conseille avant ou critique après chaque coup, risques et chiffres à l’appui, ou un mode sans aide avec bilan de fin de manche. Deux exercices notés travaillent l’ouverture et le meilleur coup. Un onglet analyse une vraie main saisie à la main, un autre résume règles et stratégie. Décor de fjord, cartes colorées, aide de jeu, simulateur, tutoriel.">
 <link href="https://fonts.googleapis.com/css2?family=Germania+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--deep:#0d3d42;--sea:#17585c;--snow:#f7f4ec;--ink:#10292c;--red:#f0492e;--mist:#cfe3df;--c0:#d5342b;--c1:#f4bd22;--c2:#2f9b55;--c3:#2a74d1;--c4:#ea78ad;--c5:#3a3d49}
@@ -18,15 +18,17 @@ button:disabled{opacity:.45;cursor:default}button.go{background:var(--red);color
 <style>
 .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-block:10px 8px}
 .top h1{font-size:27px;flex:1}.top .new{font-size:15px}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#082c30;border-radius:12px;padding:4px;margin-bottom:10px}
-.tabs button{background:none;color:var(--mist);padding:6px 4px;font-size:15px}.tabs button[aria-selected=true]{background:var(--snow);color:var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:#082c30;border-radius:12px;padding:4px;margin-bottom:10px}
+.tabs button{background:none;color:var(--mist);padding:6px 2px;font-size:15px}.tabs button[aria-selected=true]{background:var(--snow);color:var(--ink)}
 .card{position:relative;display:grid;place-items:center;align-content:center;gap:1px;padding:0;border-radius:8px;background:var(--k);color:#fff;border:2px solid #fff;min-height:0;box-shadow:0 2px 5px #0006;font:400 34px/1 "Germania One",Figtree,sans-serif}
 .card svg{width:46%;max-width:24px;display:block}.card.k1,.card.k4{color:#1d1606}
 </style>
 <header class="wrap"><div class="top"><h1>Entraîneur Odin</h1><button class="new" id="new">Réglages</button><p class="mode" id="modeline"></p></div>
-<div class="tabs" role="tablist"><button id="t-jeu" role="tab" aria-selected="true">Jouer</button><button id="t-main" role="tab" aria-selected="false">Ma main</button><button id="t-regles" role="tab" aria-selected="false">Astuces</button></div></header>
+<div class="tabs" role="tablist"><button id="t-jeu" role="tab" aria-selected="true">Jouer</button><button id="t-exo" role="tab" aria-selected="false">Exercices</button><button id="t-main" role="tab" aria-selected="false">Ma main</button><button id="t-regles" role="tab" aria-selected="false">Astuces</button></div></header>
 
 <style>
+body.drill .top{display:none}body.drill .tabs{margin-top:10px}.card.adv{outline:3px solid #ffd84a;outline-offset:1px}.hand .card.adv::after{content:"";position:absolute;top:-9px;width:9px;height:9px;border-radius:50%;background:#ffd84a}
+#exobar{width:100%;padding-bottom:8px}#exobar .seg{margin:0 0 4px}#exobar .seg button{background:#082c30;color:var(--mist)}#exobar .seg button[aria-pressed=true]{background:var(--red);color:#fff}#exobar .step{font-size:15px;padding:0}#exobar .step button{width:40px;min-height:40px}.note{font:400 40px/1 "Germania One",sans-serif;margin-right:8px}
 #jeu{display:flex;flex-direction:column}
 .scene{position:relative;background:linear-gradient(#f6b99a,#f9ddc0 56%,#2c7f83 56.2%,#17585c);overflow:hidden}
 .scene>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -48,6 +50,9 @@ button:disabled{opacity:.45;cursor:default}button.go{background:var(--red);color
 .opt{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:3px 10px;align-items:center;font-size:15px}
 .opt i{grid-column:1/-1;height:7px;border-radius:4px;background:#10292c1c;overflow:hidden}.opt i::before{content:"";display:block;height:100%;width:var(--w);background:var(--sea)}.opt.best i::before{background:var(--red)}
 .opt.best{font-weight:800}.opt span:nth-child(2){text-align:right}.fine{font-size:13px;opacity:.75}
+.mv{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0;font-size:15px}.mv b{flex:0 0 50px}.mv span:not(.card){padding-inline:4px}.mv .card{width:34px;height:46px;font-size:23px;border-radius:6px;border-width:1px;flex:none}.mv .card svg{width:42%}
+.conf{font-size:15px;font-weight:600;color:#9a5b00}.conf.net{color:#1b7a3d}.warn{color:#c22d14;font-weight:600;margin-top:10px}
+.bars{display:grid;gap:7px;margin:10px 0 6px;max-width:560px}.bars div{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:15px}.bars i{height:14px;border-radius:4px;background:linear-gradient(var(--sea),var(--sea)) no-repeat left/var(--w) 100%,#10292c1c}.bars b{text-align:right}
 .crit h3{font:800 16px/1.3 Figtree,sans-serif;margin:12px 0 2px}.crit ul{margin:0;padding-left:19px}.crit li{margin:3px 0}
 .tip{background:#d9ebe7;border-radius:10px;padding:10px 12px;margin-top:12px}.tip.al{background:#ffdcd3}.tip b{display:block}.tip span{font-size:14px}
 .crit table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}.crit th{text-align:right;font-weight:800;padding:3px 0 3px 8px}.crit td{border-top:1px solid #10292c22;padding:5px 0 5px 8px;text-align:right}.crit td:first-child{text-align:left;padding-left:0}.crit .bad{color:#c22d14;font-weight:800}
@@ -59,12 +64,12 @@ summary{cursor:pointer;min-height:36px;padding-top:6px;font-weight:600;text-deco
 .hand{display:flex;justify-content:center;gap:3px;padding-top:11px;min-height:79px}
 .hand .card{flex:1 1 0;max-width:62px;height:68px;transition:transform .12s}.hand .card.gap{margin-left:8px}
 .hand .card[aria-pressed=true]{transform:translateY(-11px);outline:3px solid var(--red);outline-offset:0}
-.dock .btns{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin-top:8px}.dock .go:last-child{grid-column:2/4}.dock .btns button{padding-inline:12px}
+.dock .btns{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin-top:8px}.dock .go:last-child{grid-column:2/4}.dock .btns:has(.go:last-child){grid-template-columns:auto minmax(0,1fr)}.dock .btns .go:last-child{grid-column:2}.dock .btns button{padding-inline:12px}
 .over{background:var(--snow);color:var(--ink);padding-block:18px 28px}.over h2{font-size:32px;margin-bottom:6px}
 .res{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-top:1px solid #10292c22}
 .res .card{width:25px;height:34px;font-size:19px;border-width:1px;border-radius:4px}.res .card svg{display:none}.res .row{justify-content:flex-start;gap:3px}.res b:last-child{font:400 25px/1 "Germania One",sans-serif}
 </style>
-<main id="jeu"><section class="scene"><svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<main id="jeu"><section class="wrap" id="exobar" hidden></section><section class="scene"><svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <circle cx="610" cy="92" r="34" fill="#fff3d6"/><path d="M0 156V96l70-52 60 48 78-78 92 88 60-38 90 92z" fill="#c98f8c"/><path d="M208 14l34 33-20 8-14-10-18 12-14-11z" fill="#fff6ea"/><path d="M420 156l100-92 58 46 92-86 130 90v42z" fill="#a8737d"/><path d="M670 24l38 27-20 9-18-9-22 10-10-7z" fill="#fff6ea"/><path d="M0 156v-30q60-22 130-6t130 36zM800 156v-40q-90-10-160 12t-120 28z" fill="#3c5c5a"/>
 <path d="M20 214h150M600 206h150M40 256h130M610 260h150" stroke="#ffffff30" stroke-width="3" stroke-linecap="round"/></svg>
 <div class="wrap"><div class="foes" id="foes"></div><div class="mid" id="mid" aria-live="polite"></div></div></section>
@@ -90,21 +95,27 @@ dialog{border:0;border-radius:16px;background:var(--snow);color:var(--ink);width
 <h3>Cartes en main des adversaires</h3><p class="fine">Dans l’ordre du tour, en commençant par la personne qui joue après toi.</p><div id="cnt"></div>
 <div class="acts"><button class="go" id="ana">Quel coup jouer ?</button><button id="clr">Tout effacer</button></div><div id="ans" aria-live="polite"></div></div></main>
 
-<main id="regles" class="paper" hidden><div class="wrap"><h2>Vide ta main avant les autres</h2><p>Chacun reçoit 9 cartes, de 1 à 9 en six couleurs. Quand quelqu’un n’a plus de cartes, la manche s’arrête et chaque carte restante vaut 1 point. À 15 points, la partie finit : le plus petit score gagne.</p>
+<main id="regles" class="paper" hidden><div class="wrap"><h2>Vide ta main avant les autres</h2><p>Chacun reçoit 9 cartes, de 1 à 9 en six couleurs. Quand quelqu’un n’a plus de cartes, la manche s’arrête et chaque carte restante vaut 1 point. À 15 points, la partie finit : le plus petit score gagne.</p>
 <div id="rul"></div>
-<h3>Les astuces qui font gagner</h3><ol class="tips">
-<li><b>Compte tes familles, pas tes cartes.</b> Une famille, c’est un groupe de même couleur ou de même chiffre. Trois cartes en trois familles sont plus lentes à vider que six cartes en une seule.</li>
-<li><b>Vise la main à une famille.</b> Si toutes tes cartes vont ensemble au moment où tu ouvres un tour, tu poses tout et la manche est finie, même avec sept cartes.</li>
-<li><b>Une carte contre une carte ne vide rien.</b> Tu en poses une, tu en reprends une. C’est utile pour améliorer ta main ou prendre l’ouverture, pas pour avancer.</li>
-<li><b>Ajoute une carte dès que ça t’arrange.</b> Poser une carte de plus que le centre bat toujours sa valeur : 21 bat 9. Tu écoules ainsi tes petits chiffres.</li>
-<li><b>Choisis la carte reprise pour ta main.</b> Prends celle qui rejoint une famille que tu gardes. Un 9 isolé est souvent moins utile qu’un 3 de ta couleur.</li>
-<li><b>Passer n’élimine pas.</b> Tu peux rejouer au tour suivant. Passe plutôt que de casser ta meilleure famille.</li>
-<li><b>Prends l’ouverture.</b> Si tous les autres passent, tu recommences avec une carte sans rien reprendre : ta main diminue vraiment.</li>
-<li><b>Surveille les petites mains.</b> Quand quelqu’un n’a plus que deux ou trois cartes, joue plus haut et vide-toi : chaque carte gardée coûte un point.</li></ol>
+<h3>La règle d’or : le moins de groupes possible</h3><p>Un groupe, ce sont des cartes de même couleur ou de même chiffre. Peu importe combien tu as de cartes : ce qui compte, c’est en combien de fois tu peux les poser. Voici tes chances de finir premier quand c’est ton tour :</p>
+<div class="bars"><div><span>3 cartes, 1 groupe</span><i style="--w:81%"></i><b>81&nbsp;%</b></div><div><span>8 cartes, 2 groupes</span><i style="--w:66%"></i><b>66&nbsp;%</b></div><div><span>6 cartes, 2 groupes</span><i style="--w:48%"></i><b>48&nbsp;%</b></div><div><span>5 cartes, 3 groupes</span><i style="--w:15%"></i><b>15&nbsp;%</b></div><div><span>3 cartes, 3 groupes</span><i style="--w:3%"></i><b>3&nbsp;%</b></div></div>
+<p>À chaque tour, cherche donc le coup qui te laisse le moins de groupes, <b>carte reprise comprise</b>.</p>
+<h3>Ce que coûtent les mauvaises habitudes</h3><p>Part de manches gagnées contre trois joueurs aussi forts que toi. Sans mauvaise habitude, c’est 25 %.</p>
+<div class="bars"><div><span>Ne jamais poser une carte de plus</span><i style="--w:7%"></i><b>7&nbsp;%</b></div><div><span>Ouvrir avec sa plus haute carte</span><i style="--w:13%"></i><b>13&nbsp;%</b></div><div><span>Ouvrir avec sa plus petite carte</span><i style="--w:17%"></i><b>17&nbsp;%</b></div><div><span>Reprendre la plus basse</span><i style="--w:19%"></i><b>19&nbsp;%</b></div><div><span>Ne jamais passer</span><i style="--w:21%"></i><b>21&nbsp;%</b></div></div>
+<h3>Donc, à ta table</h3><ol class="tips">
+<li><b>Pour ton engage</b>, pose la carte dont le départ te laisse le moins de groupes. S’il y en a plusieurs, prends celle qui a le moins de voisines de même couleur ou de même chiffre, puis la plus petite. Cette recette gagne presque autant que le calcul complet : 27,8 % contre 28,4 %.</li>
+<li><b>Regarde toujours la carte de plus.</b> 21 bat 9, et 321 bat 98.</li>
+<li><b>Pour reprendre</b>, choisis une carte qui va avec un groupe que tu gardes. Sinon, prends la plus haute.</li>
+<li><b>Passe rarement</b> : environ une fois sur sept quand tu pourrais jouer, si tous tes coups abîment ta main.</li>
+<li><b>Avec deux groupes</b>, sers-toi de l’un pour prendre l’ouverture et garde l’autre pour finir.</li></ol>
+<h3>Quand est-ce que tout le monde passe ?</h3><p>Pour ouvrir le tour suivant, il faut frapper fort :</p>
+<div class="bars"><div><span>Un 9 tout seul</span><i style="--w:3%"></i><b>3&nbsp;%</b></div><div><span>2 cartes, dont un 9</span><i style="--w:12%"></i><b>12&nbsp;%</b></div><div><span>3 cartes, dont un 8</span><i style="--w:31%"></i><b>31&nbsp;%</b></div><div><span>3 cartes, dont un 9</span><i style="--w:48%"></i><b>48&nbsp;%</b></div><div><span>4 cartes, dont un 9</span><i style="--w:85%"></i><b>85&nbsp;%</b></div></div>
+<p class="fine">Mesuré à 4 joueurs sur des dizaines de milliers de manches entre joueurs simulés. À une vraie table, les chiffres bougent, l’ordre reste.</p>
 <h3>À deux joueurs</h3><p>On retire deux des six couleurs. Le reste ne change pas.</p><p class="fine" style="margin-top:20px">Outil d’entraînement non officiel, d’après les règles publiées par l’éditeur Helvetiq. Les dessins sont originaux.</p></div></main>
 
 <dialog id="dlg" aria-labelledby="dlgt"><h2 id="dlgt">Réglages</h2><div id="cfg"></div><div class="acts"><button class="go" id="start">Nouvelle partie</button><button id="use">Appliquer</button><button id="cancel">Fermer</button></div></dialog>
 
+<script src="moteur.js"></script>
 <script>
 /*ENGINE*/
 const PC=new Uint8Array(512);for(let i=1;i<512;i++)PC[i]=PC[i>>1]+(i&1);
@@ -147,6 +158,29 @@ async function analyse(v,{iters=700,ms=1500,force=[],alive=()=>true,max=10}={}){
   if(now-last>14){await new Promise(r=>setTimeout(r));if(!alive())return null;last=performance.now()}}
  fin();return C}
 /*FIN*/
+/* ---- moteur appris (moteur.js) : réfléchit par petites tranches pour ne pas figer l'écran ---- */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),bits=a=>{let x=0n;for(const c of a||[])x|=1n<<BigInt(c);return x};
+const cards=(lo,hi)=>{const r=[];for(let i=0;i<32;i++){if(lo/2**i&1)r.push(i);if(i<22&&hi/2**i&1)r.push(i+32)}return r};
+let E=null,En=0;const ready=(async()=>{try{const{instance}=await WebAssembly.instantiate(b64(MOTEUR.wasm));E=instance.exports;E.graine(Math.random()*2**31|0)}catch(e){E=null}})();
+function setup(v,max,force){if(En!==v.n){const w=new Int16Array(b64(MOTEUR.poids[v.n]).buffer),W=new Float32Array(E.memory.buffer,E.poids(),E.nombre());for(let i=0;i<w.length;i++)W[i]=w[i]/4096;En=v.n}
+ const I=new Int32Array(E.memory.buffer,E.entree(),64),put=(i,a)=>{const x=bits(a);I[i]=Number(BigInt.asIntN(32,x));I[i+1]=Number(BigInt.asIntN(32,x>>32n))};I.fill(0);
+ I[0]=v.n;I[1]=v.last;I[2]=v.pass;I[3]=max;put(4,force?.play);I[6]=force?force.pick:-1;I[8]=v.hand.length;v.counts.forEach((c,i)=>I[9+i]=c);put(14,v.hand);put(16,v.t);put(18,v.out);
+ v.known.forEach((k,i)=>put(22+2*i,k));(v.pt||[]).forEach((k,i)=>put(34+2*i,k));return E.prepare()}
+function read(v,n){const O=new Float64Array(E.memory.buffer,E.sortie(),24*n),r=[];for(let i=0;i<n;i++){const o=O.subarray(i*24,i*24+24),k=o[4]||1,play=cards(o[0],o[1]),done=play.length===v.hand.length,V=o[16];
+  r.push({i,play,pick:o[2],on:o[3],k:o[4],raw:o[5]/k,u:done?99:o[4]?(o[5]+150*V)/(k+150):V,pts:done?0:o[6]/k,win:done?1:o[7]/k,open:o[8]/k,dan:o[9]/k,W:[...o.subarray(10,16)]})}return r.sort((a,b)=>b.u-a.u)}
+const gapSE=(a,b)=>{const k=Math.min(a.k,b.k);if(k<2)return 9;const d=a.raw-b.raw;return Math.sqrt(Math.max(0,E.ecart2(a.i,b.i)/k-d*d)/k)};
+let turnOf=Promise.resolve();
+function think(v,o={}){const p=turnOf.then(()=>think1(v,o));turnOf=p.catch(()=>{});return p}
+async function think1(v,{ms=1800,max=6000,force=null,alive=()=>true}){await ready;if(!alive())return null;
+ if(!E){const r=await analyse(v,{iters:500,ms,force:force?[key(force)]:[],alive});if(r)for(const c of r){c.u=c.play.length===v.hand.length?99:c.win*2-c.pts;c.se=.1}return r}
+ const n=setup(v,10,force);let r=read(v,n),c=20;const fin=r.find(x=>x.play.length===v.hand.length);if(fin&&(!force||key(force)===key(fin))){fin.se=0;return[fin]}
+ const T=performance.now();let one=n<2;
+ while(1){const t=performance.now();E.simule(c);const d=performance.now()-t;r=read(v,n);if(d<8)c=Math.min(400,c*2);else if(d>18)c=Math.max(5,c>>1);
+  const b=r[0];if(b.k>=150)for(const x of r.slice().reverse())if(x!==b&&x.on&&!(force&&key(force)===key(x))){const g=b.raw-x.raw;if(g>.15&&g>3.2*gapSE(b,x)&&r.filter(y=>y.on).length>3){E.ecarte(x.i);x.on=0}}
+  if(b.k>=(one?400:max)||performance.now()-T>ms)break;await new Promise(r=>setTimeout(r));if(!alive())return null}
+ for(const x of r)x.se=x===r[0]?0:gapSE(r[0],x);return r}
+/* ouverture que jouerait le moteur avec cette main */
+const leadOf=(v,h)=>{if(!E||h.length<2)return null;setup({...v,hand:h,t:[],last:0,pass:0,pt:[]},1,null);return read({hand:h},1)[0]};
 </script>
 <script>
 {
@@ -163,133 +197,157 @@ const act=a=>a.play.length?`Jouer ${said(a.play)}${a.pick>=0?`, reprendre le ${n
 const NAMES=['Toi','Astrid','Bjorn','Freya','Leif','Sigrid'];
 const LOOK=[,['#e9a13b','#d5342b',0],['#8b4a24','#2a74d1',1],['#c9472b','#2f9b55',0],['#e6cf92','#3a3d49',1],['#4a3428','#c2578a',0]];
 const face=i=>{const[h,k,b]=LOOK[i];return`<svg class="av" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 64q2-17 24-17t24 17z" fill="${k}"/><path d="M14 57q18-14 36 0l-5-10H19z" fill="#e9e2d2"/>${b?'':`<path d="M15 30q-5 14 1 25l7-4V30zM49 30q5 14-1 25l-7-4V30z" fill="${h}"/>`}<ellipse cx="32" cy="34" rx="15" ry="16" fill="#f3c49f"/><path d="M36 20q13 5 10 20-3 8-12 10 6-14 2-30z" fill="#dc9f78"/>${b?`<path d="M17 34q3 5 9 4l6-2 6 2q6 1 9-4 1 16-7 21l-8 6-8-6q-8-5-8-21z" fill="${h}"/><path d="M27 43q5 3 10 0" stroke="#7a2b1c" stroke-width="2.5" fill="none"/>`:`<path d="M27 43q5 4 10 0" stroke="#a03a2c" stroke-width="2.5" fill="none" stroke-linecap="round"/>`}<circle cx="26" cy="33" r="2.2" fill="#10292c"/><circle cx="38" cy="33" r="2.2" fill="#10292c"/><path d="M15 27Q15 7 32 7t17 20z" fill="#8fa3a6"/><path d="M34 7q15 1 15 20H38z" fill="#6b8084"/><path d="M13 24h38v6H13z" fill="#d9b45a"/><path d="M30 24h5v13q-2.500 3-5 0z" fill="#d9b45a"/><circle cx="32" cy="7" r="3" fill="#d9b45a"/></svg>`};
-let S={},old=null;const LV=['Facile','Moyen','Difficile'],CO={avant:'aide avant',apres:'critique après',sans:'sans aide'};
+let S={},old=null,G0=null,X=null;const LV=['Facile','Moyen','Difficile'],CO={avant:'aide avant',apres:'critique après',sans:'sans aide'};
 let cfg={opp:3,level:1,coach:'avant',goal:15},G=null,U=null,A=null,run=0,hint=false,busy=false,tab='jeu',sort='fam';
 let R={st:{},cnt:[9,9,9],mode:'m',ans:null,view:null};
 const LS='entraineur-odin-1';
-const state=()=>({cfg,G,S,sort,tab,R:{st:R.st,cnt:R.cnt,mode:R.mode}});
+const state=()=>({cfg,G:tab==='exo'?G0:G,X:tab==='exo'?G:X,S,sort,tab,R:{st:R.st,cnt:R.cnt,mode:R.mode}});
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(state()))}catch(e){}};
-const view=p=>{const n=G.n,r=q=>(q-p+n)%n,o=[...Array(n-1)].map((_,i)=>(p+1+i)%n);return{n,hand:G.h[p].slice(),t:G.t.slice(),last:r(G.last),pass:G.pass,counts:o.map(q=>G.h[q].length),known:o.map(q=>G.known[q].slice()),out:G.out.slice()}};
-function newHand(){const N=G.cfg.opp+1;if(N!==G.n){while(G.score.length<N)G.score.push(Math.round(G.score.reduce((a,b)=>a+b)/G.score.length));G.score.length=N;G.n=N;G.starter%=N}G.log=[];G.rev=null;const d=shuffle(deck(G.n));G.h=[...Array(G.n)].map((_,i)=>d.slice(i*9,i*9+9));G.t=[];G.pass=0;G.turn=G.last=G.starter;G.known=G.h.map(()=>[]);G.out=[];G.say=G.h.map(()=>'');G.sel=[];G.phase='play';G.verd=null;U=null;flow()}
+const view=p=>{const n=G.n,r=q=>(q-p+n)%n,o=[...Array(n-1)].map((_,i)=>(p+1+i)%n);return{n,hand:G.h[p].slice(),t:G.t.slice(),last:r(G.last),pass:G.pass,counts:o.map(q=>G.h[q].length),known:o.map(q=>G.known[q].slice()),pt:o.map(q=>(G.pt&&G.pt[q])||[]),out:G.out.slice()}};
+function newHand(){const N=G.cfg.opp+1;if(N!==G.n){while(G.score.length<N)G.score.push(Math.round(G.score.reduce((a,b)=>a+b)/G.score.length));G.score.length=N;G.n=N;G.starter%=N}G.log=[];G.rev=null;const d=shuffle(deck(G.n));G.h=[...Array(G.n)].map((_,i)=>d.slice(i*9,i*9+9));G.t=[];G.pass=0;G.turn=G.last=G.starter;G.known=G.h.map(()=>[]);G.out=[];G.pt=[];G.say=G.h.map(()=>'');G.sel=[];G.phase='play';G.verd=null;U=null;flow()}
 function newGame(){G={n:cfg.opp+1,cfg:{...cfg},score:Array(cfg.opp+1).fill(0),hand:1,starter:Math.random()*(cfg.opp+1)|0,ok:0,tot:0};newHand()}
-function apply(a){const p=G.turn,o=G.t;if(a.play.length){G.known[p]=without(G.known[p],a.play);if(a.pick>=0)G.known[p].push(a.pick);G.out.push(...o.filter(c=>c!==a.pick))}
+function apply(a){const p=G.turn,o=G.t;(G.pt=G.pt||[])[p]=a.play.length?null:o.slice();if(a.play.length){G.known[p]=without(G.known[p],a.play);if(a.pick>=0)G.known[p].push(a.pick);G.out.push(...o.filter(c=>c!==a.pick))}
  const w=step(G,a);G.say[p]=a.play.length?`${p?'joue':'Tu joues'} ${value(a.play)}${a.pick>=0&&w<0?`, ${p?'prend':'tu prends'} ${nm(a.pick)}`:''}`:p?'passe':'Tu passes';
  if(!a.play.length&&!G.t.length){G.out.push(...o);G.say=G.say.map(()=>'');G.say[G.turn]=G.turn?'ouvre le tour':'Tu ouvres'}
  if(w>=0){G.t=a.play;G.win=w;G.gain=G.h.map(h=>h.length);G.score=G.score.map((s,i)=>s+G.gain[i]);G.phase=G.score.some(s=>s>=G.cfg.goal)?'fin':'over';
  if(G.phase==='fin'&&G.cfg.coach==='sans'&&!G.cnt){G.cnt=1;const x=S[G.cfg.level]=S[G.cfg.level]||[0,0];x[1]++;if(G.score[0]===Math.min(...G.score))x[0]++}}}
 async function flow(){const id=++run,alive=()=>id===run;A=null;hint=false;busy=false;save();draw();
  if(G.phase!=='play')return;
- if(G.turn===0){if(G.cfg.coach==='sans')return;const r=await analyse(view(0),{alive});if(r&&alive()){A=r;drawCoach()}return}
+ if(G.turn===0){if(G.cfg.coach==='sans')return;const r=await think(view(0),{alive});if(r&&alive()){A=r;drawCoach();drawDock()}return}
  const p=G.turn;await new Promise(r=>setTimeout(r,850));if(!alive())return;let a;const v=view(p),L=G.cfg.level;
- if(L===2){const r=await analyse(v,{iters:220,ms:700,alive});if(!r||!alive())return;a=r[0]}
+ if(L===2){const r=await think(v,{max:900,ms:500,alive});if(!r||!alive())return;a=r[0]}
  else{const o=actions(v.hand,v.t);a=o[0];if(L===0&&a.play.length!==v.hand.length&&Math.random()<.55)a=o[Math.random()*Math.min(o.length,8)|0]}
  apply(a);flow()}
 async function mine(a){if(G.cfg.coach==='sans'){(G.log=G.log||[]).push({v:view(0),a});U=null;G.sel=[];G.verd=null;G.phase='play';apply(a);return flow()}
  const id=++run,alive=()=>id===run,v=view(0),old=A;U=JSON.stringify(G);busy=true;G.sel=[];G.phase='play';draw();
- let r=old&&old.some(x=>key(x)===key(a))?old:await analyse(v,{alive,iters:450,ms:1000,force:[key(a)]});if(!alive())return;
- G.verd=judge(v,a,r);(G.rev=G.rev||[]).push({...G.verd,v});
+ let r=old&&old.some(x=>key(x)===key(a))?old:await think(v,{alive,ms:1500,force:a});if(!alive())return;
+ G.verd=judge(v,a,r);(G.rev=G.rev||[]).push({...G.verd,v});if(G.exo&&!G.seen&&!G.tried){const t=exoStat(G.exo);t.n++;t.sum+=G.verd.note;t.run=G.verd.q<2?t.run+1:0;t.best=Math.max(t.best,t.run)}G.tried=1;
+ 
  if(G.cfg.coach==='apres'){G.phase='crit';G.pend=a;busy=false;save();draw();$('coach').scrollIntoView({block:'start'});return}apply(a);flow()}
 function redo(){const x=G.rev.pop();G.tot--;if(x.q<2)G.ok--;G.phase='play';G.verd=null;G.pend=null;U=null}
-function judge(v,a,r){const me=r.find(x=>key(x)===key(a)),b=r[0],gap=b.u-me.u,q=gap<.3?0:gap<.8?1:gap<1.6?2:3;
+function judge(v,a,r){const me=r.find(x=>key(x)===key(a)),b=r[0],gap=b.u-me.u,only=actions(v.hand,v.t).length<2,q=only||me===b||close(b,me)?0:gap<.3?1:gap<.7?2:3;
  G.tot++;if(q<2)G.ok++;
- return{q,did:act(a),txt:crit(v,me,b,q)}}
+ return{q,only,note:q?Math.max(0,Math.min(q===1?8:6,Math.round(10-gap*7))):10,did:act(a),txt:crit(v,me,b,q,r)}}
 async function review(){const id=++run,g=G,L=G.log,o=[...(G.rev||[])];for(let i=0;i<L.length;i++){const b=$('rev');if(b){b.disabled=true;b.textContent=`Analyse ${i+1} sur ${L.length}…`}
-  const{v,a}=L[i],r=await analyse(v,{iters:350,ms:900,force:[key(a)],alive:()=>id===run});if(!r||g!==G)return;o.push({...judge(v,a,r),v})}
+  const{v,a}=L[i],r=await think(v,{max:2500,ms:900,force:a,alive:()=>id===run});if(!r||g!==G)return;o.push({...judge(v,a,r),v})}
  G.rev=o;G.log=[];save();draw()}
 const left=(v,a)=>[...without(v.hand,a.play),...(a.pick>=0?[a.pick]:[])];
 const who=(v,i)=>v.real?`l’adversaire ${i}`:NAMES[i],dot=x=>x.replace(/\.?$/,'.'),cap=x=>x.replace(/^./,c=>c.toUpperCase());
-const pts=x=>x.toFixed(1).replace('.',',');
-/* ce que le coup fait à la main */
-function effect(v,a){const g0=cover(v.hand),re=left(v,a),g=cover(re),o=[];if(!re.length)return['Tu poses toutes tes cartes : la manche est gagnée.'];
- if(!a.play.length)o.push(`Tu gardes tes ${pl(v.hand.length,'carte')} : ${g.map(famTxt).join(', ')}.`);
- else{o.push(`${pl(v.hand.length,'carte')} avant, ${re.length} après${v.t.length?a.play.length===1?' : une posée, une reprise, tu n’avances pas':'':' : tu ouvres, donc tu ne reprends rien'}.`);
-  const br=broken(v,a);if(br)o.push(`Tu casses ${famTxt(br)} : il en reste ${without(br,a.play).map(val).sort((x,y)=>y-x).join('-')}.`);
-  if(a.pick>=0){const m=g.find(x=>x.includes(a.pick));o.push(m.length>1?`Le ${nm(a.pick)} repris se range avec ${famTxt(m.filter(c=>c!==a.pick))}.`:`Le ${nm(a.pick)} repris ne va avec rien : c’est une carte isolée de plus.`)}
-  o.push(`Il te reste ${pl(g.length,'famille')}${g.length!==g0.length?` (${g0.length} avant)`:''} : ${g.map(famTxt).join(', ')}.`)}return o}
-function broken(v,a){return a.play.length?cover(v.hand).find(f=>{const u=f.filter(c=>a.play.includes(c)).length;return f.length>=3&&u>0&&u<f.length})||null:null}
-/* ce que le coup risque */
-function risks(v,a){const o=[],re=left(v,a),g=cover(re);if(!re.length)return o;
- if(a.dan>=.08)o.push(`${pc(a.dan)} de risque que quelqu’un vide sa main avant ton prochain tour.`);
- let m=1;for(let i=2;i<v.n;i++)if(a.W[i]>a.W[m])m=i;const pm=a.W[m]/(a.k||1);if(pm>.12)o.push(`Le plus dangereux : ${who(v,m)}, avec ${pl(v.counts[m-1],'carte')} en main, finit premier dans ${pc(pm)} des cas.`);
- const lo=g.filter(f=>f.length===1&&val(f[0])<=3).map(f=>f[0]);if(lo.length&&g.length>1)o.push(`${cap(lo.map(c=>'le '+nm(c)).join(' et '))} ${lo.length>1?'restent isolés et trop faibles':'reste isolé et trop faible'} pour battre grand-chose : tu ne pourras ${lo.length>1?'les poser':'le poser'} presque qu’en ouvrant un tour.`);
- if(a.play.length)o.push(a.open>=.3?`${pc(a.open)} de chances que tous passent et que tu ouvres le prochain tour : un bon point.`:a.open<.05?'Ton coup sera presque toujours battu : ne compte pas dessus pour ouvrir le prochain tour.':`Seulement ${pc(a.open)} de chances que tous passent : ton coup sera probablement battu.`);
- else o.push('En passant, tu laisses les autres se vider et tu ne peux pas ouvrir le prochain tour.');
- o.push(`En moyenne, tu finis la manche avec ${pts(a.pts)} ${a.pts>=2?'points':'point'} de pénalité.`);return o}
-/* règle générale qui s'applique à ce cas précis */
-function tip(v,me,b){const lo=Math.min(...v.counts),gb=cover(left(v,b)),gm=cover(left(v,me)),br=broken(v,me),T=(al,t,x)=>({al,t,x}),diff=key(me)!==key(b),alt=b.play.length;
- if(!left(v,b).length)return T(0,'Cherche d’abord le coup qui vide ta main','À chaque tour, avant toute stratégie, vérifie si tu peux tout poser d’un coup.');
- if(lo<=2&&alt)return T(1,`Alerte : il ne reste que ${pl(lo,'carte')} à un adversaire`,'Dès que quelqu’un descend à deux cartes, la manche peut finir à tout moment. Ne garde plus de beau groupe pour plus tard : chaque carte en main vaut un point.');
- if(diff&&me.play.length&&!alt)return T(1,'Alerte : jouer n’est pas toujours avancer','Avant de poser, compare tes familles avant et après. Si leur nombre augmente, passe : tu pourras rejouer au tour suivant.');
- if(diff&&!me.play.length)return T(0,'Passe seulement pour protéger ta main','Demande-toi si le coup possible casse une famille. Si la réponse est non, joue : poser plusieurs cartes et n’en reprendre qu’une te fait avancer.');
- if(diff&&me.play.slice().sort().join()===b.play.slice().sort().join())return T(0,'La reprise compte autant que la pose','Pour chaque carte du centre, demande-toi avec quoi elle se range chez toi. Prends celle qui agrandit une famille que tu gardes. Si deux cartes vont dans la même famille, la plus haute est souvent la meilleure.');
- if(diff&&br&&!broken(v,b))return T(1,'Alerte : grande famille cassée','Tes grandes familles sont ta façon de tout poser d’un coup. Sers-toi d’abord des petits groupes et des cartes isolées.');
- if(diff&&!v.t.length)return T(0,'Ouvre avec ta carte la plus gênante','L’ouverture est le seul moment où une petite carte isolée part sans rien reprendre. Profites-en pour te débarrasser de celle qui ne va avec rien.');
- if(diff&&alt>me.play.length)return T(0,'Pense à la carte de plus','Tu peux toujours poser une carte de plus que le centre, et cela bat n’importe quelle valeur. Regarde cette option avant de chercher un chiffre plus haut.');
- if(gb.length===1)return T(0,'Une seule famille : vise l’ouverture','Quand toute ta main va ensemble, il te suffit d’ouvrir un tour pour gagner. Joue haut pour que les autres passent.');
- if(alt===1&&v.t.length===1)return T(0,'Une contre une : améliore ta main','Ce coup ne réduit pas ta main. Il n’est bon que si la carte reprise se range mieux que celle que tu poses, ou pour tenter d’ouvrir.');
- if(!alt)return T(0,'Passer est un vrai coup','Passer ne t’élimine pas du tour. Garde tes groupes et observe ce que les autres reprennent.');
- if(!v.t.length)return T(0,'L’ouverture sert à nettoyer','Pose la carte qui ne va avec aucune autre, surtout si elle est petite : plus tard, elle sera presque impossible à jouer.');
- if(gb.length===2)return T(0,'Deux familles : prépare la fin','Pose une famille pour prendre l’ouverture, garde l’autre entière pour tout poser au tour suivant.');
- return T(0,'Compte tes familles à chaque tour','Moins tu as de groupes différents, moins il te faut de tours pour finir. C’est plus important que le nombre de cartes.')}
-const tipH=t=>`<div class="tip ${t.al?'al':''}">${t.al?'':'<span>À retenir</span>'}<b>${t.t}</b>${t.x}</div>`;
-const ul=l=>`<ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
-/* comment faire mieux : comparaison concrète */
-function better(v,me,b){const o=[],lm=left(v,me),lb=left(v,b),gm=cover(lm),gb=cover(lb),same2=me.play.slice().sort().join()===b.play.slice().sort().join();
- if(!lb.length)return['Tu pouvais poser toutes tes cartes et gagner la manche tout de suite.'];
- if(same2&&me.play.length){const f=gb.find(x=>x.includes(b.pick)),k=gm.find(x=>x.includes(me.pick)),sf=without(f,[b.pick]).join()===without(k,[me.pick]).join()&&f.length>1;o.push(sf&&val(b.pick)>val(me.pick)?`Tu as choisi les bonnes cartes à poser. Mais le ${nm(b.pick)} va dans la même famille que le ${nm(me.pick)}, en plus haut : cette famille battra le centre plus facilement.`:`Tu as choisi les bonnes cartes à poser, mais la reprise pouvait être meilleure : le ${nm(b.pick)} ${f.length>1?`rejoint ${famTxt(f.filter(c=>c!==b.pick))}`:'gêne moins'}, alors que le ${nm(me.pick)} ${k.length>1?`t’apporte moins avec ${famTxt(k.filter(c=>c!==me.pick))}`:'reste seul'}.`)}
- else{const br=broken(v,me);if(br&&!broken(v,b))o.push(`Garde ${famTxt(br)} en un seul bloc.`);
-  if(!me.play.length)o.push(`Tu pouvais poser ${said(b.play)} et descendre à ${pl(lb.length,'carte')}.`);
-  else if(!b.play.length)o.push(`Attends : aucun coup ne valait ta main actuelle, ${cover(v.hand).map(famTxt).join(', ')}.`);
-  if(b.play.length&&me.play.length&&lb.length<lm.length)o.push(`Le meilleur coup te laisse ${pl(lb.length,'carte')} au lieu de ${lm.length}.`)}
- if(gb.length<gm.length)o.push(`Tu finirais avec ${pl(gb.length,'famille')} au lieu de ${gm.length}, donc moins de tours pour tout poser.`);
- if(b.open-me.open>.12)o.push(`Tu aurais ${pc(b.open)} de chances d’ouvrir le prochain tour, contre ${pc(me.open)}.`);
- if(me.dan-b.dan>.05)o.push(`Tu laisserais moins de place aux autres : ${pc(b.dan)} de risque de fin immédiate, contre ${pc(me.dan)}.`);
- if(!o.length)o.push('La différence est fine : elle vient surtout de la suite de la manche dans les simulations, pas d’une faute évidente.');return o}
-function table(v,me,b,two){const R=[['Finir premier',pc(me.win),pc(b.win),b.win-me.win>.03],['Points en moyenne',pts(me.pts),pts(b.pts),me.pts-b.pts>.25],['Cartes restantes',left(v,me).length,left(v,b).length,left(v,me).length>left(v,b).length],['Familles restantes',fam(left(v,me)),fam(left(v,b)),fam(left(v,me))>fam(left(v,b))],['Ouvrir ensuite',pc(me.open),pc(b.open),b.open-me.open>.08]];
+const pts=x=>x.toFixed(1).replace('.',','),lst=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a[a.length-1],gr=n=>pl(n,'groupe');
+const sameP=(a,b)=>a.play.length===b.play.length&&a.play.every(c=>b.play.includes(c)),grp=(g,c)=>g.find(x=>x.includes(c));
+/* un coup, montré avec ses cartes */
+const mv=(a,l='')=>`<div class="mv">${l?`<b>${l}</b>`:''}${a.play.length?desc(a.play).map(c=>card(c)).join('')+(a.pick>=0?`<span>puis reprendre</span>${card(a.pick)}`:''):'<span>Passer</span>'}</div>`;
+/* écart parlant entre deux coups : celui des deux chiffres qui penche dans le bon sens */
+const versus=(b,x)=>b.win-x.win>.015?`${pc(b.win)} de chances de finir premier, contre ${pc(x.win)}`:x.pts-b.pts>.08?`${pts(b.pts)} points perdus en moyenne, contre ${pts(x.pts)}`:'';
+function pickTxt(v,a){if(a.pick<0)return'';const m=grp(cover(left(v,a)),a.pick),w=without(m,[a.pick]);
+ if(v.t.length===1)return w.length?`Tu dois reprendre le ${nm(a.pick)}, et ça tombe bien : il va avec ${famTxt(w)}.`:`Tu dois reprendre le ${nm(a.pick)}, qui reste seul pour l’instant.`;
+ return w.length?`Reprends le ${nm(a.pick)} : il va avec ${famTxt(w)}.`:`Aucune carte du centre ne va avec le reste de ta main. ${v.t.every(c=>val(c)<=val(a.pick))?`Le ${nm(a.pick)} est la plus haute, donc la plus facile à rejouer.`:`Le ${nm(a.pick)} est la moins gênante.`}`}
+/* la raison principale d'un coup */
+function reason(v,a,r){const g0=cover(v.hand),re=left(v,a),g=cover(re),n0=g0.length,n1=g.length,h=v.hand.length,k=a.play.length;
+ if(!re.length)return'Tu poses toutes tes cartes : la manche est à toi.';
+ if(!k){const x=r.find(y=>y.play.length);if(!x)return`Rien dans ta main ne bat ${value(v.t)}. Tu pourras rejouer si le tour revient à toi.`;const gx=cover(left(v,x)).length,vs=versus(a,x);
+  return`${gx>n0?`Jouer ${said(x.play)} te ferait passer de ${n0} à ${gr(gx)}.`:left(v,x).length>=h?`Jouer ${said(x.play)} ne ferait qu’échanger une carte contre une autre, sans améliorer ta main.`:`Tu pourrais jouer ${said(x.play)}, mais ces cartes te serviront mieux plus tard.`} ${vs?`En passant : ${vs}.`:'Les deux choix se valent presque.'}`}
+ if(!v.t.length){const c=a.play[0];return n1<n0&&grp(g0,c).length>1?`Sans le ${nm(c)}, tes autres cartes se rangent en ${gr(n1)} au lieu de ${n0} : ${lst(g.map(famTxt))}.`:n1<n0?`Le ${nm(c)} forme un groupe à lui seul. En ouvrant, tu le poses sans rien reprendre : il te reste ${gr(n1)} au lieu de ${n0}.`:`Aucune carte n’est vraiment seule dans ta main. Le ${nm(c)} est celle qui te manquera le moins : tu gardes ${lst(g.map(famTxt))}.`}
+ let s;if(n1===1)s=`Après ce coup, toutes tes cartes vont ensemble. Dès que tu ouvres un tour, tu poses tout et tu gagnes.`;
+ else if(n1<n0)s=`Tu passes de ${n0} à ${gr(n1)}${re.length<h?` et de ${h} à ${re.length} cartes`:''}.`;
+ else if(re.length<h)s=n1===n0?`Tu passes de ${h} à ${re.length} cartes sans ajouter de groupe.`:`Ce coup ajoute un groupe, mais il t’enlève ${pl(h-re.length,'carte')} d’un coup.`;
+ else s=`Tu ne perds pas de carte, mais tu échanges ${said(a.play)} contre le ${nm(a.pick)}, plus utile avec le reste.`;
+ if(k>v.t.length&&Math.max(...a.play.map(val))<=Math.max(...v.t.map(val)))s+=' Avec une carte de plus que le centre, la valeur ne compte pas.';
+ if(a.open>=.3)s+=` Dans ${pc(a.open)} des cas, personne ne suit et c’est toi qui ouvres ensuite.`;
+ return s+' '+pickTxt(v,a)}
+/* la suite : quoi garder, quoi jeter */
+function plan(v,a){const re=left(v,a),g=cover(re);if(!re.length)return'';if(re.length===1)return`Il te reste le ${nm(re[0])} : il part dès que tu ouvres un tour, ou s’il bat le centre.`;
+ if(g.length===1)return`Cherche à ouvrir : ${famTxt(g[0])} partiront d’un seul coup.`;
+ const L=leadOf(v,re)?.play,g2=L&&L.length===1?cover(without(re,L)):null;
+ if(g2&&g2.length===1)return`Si tu ouvres le prochain tour, pose le ${nm(L[0])}. Il ne te restera que ${famTxt(g2[0])}, à poser d’un coup.`;
+ const keep=(g2||g).find(x=>x.length>1);return`${L&&L.length===1?`Si tu ouvres le prochain tour, débarrasse-toi du ${nm(L[0])}. `:''}${keep?`Construis ta fin de manche autour de ce groupe : ${famTxt(keep)}.`:''}`}
+function danger(v,a){let m=1;for(let i=2;i<v.n;i++)if((a.W[i]||0)>(a.W[m]||0))m=i;const p=(a.W[m]||0)/(a.k||1),c=v.counts[m-1];
+ if(a.dan>=.12&&c<=4)return`Attention à ${who(v,m)}, qui n’a plus que ${pl(c,'carte')} : ${pc(a.dan)} de risque que la manche finisse avant ton prochain tour.`;
+ return p>=.3&&c<=5?`Attention à ${who(v,m)} : ${pc(p)} de chances de finir en premier, avec ${pl(c,'carte')} en main.`:''}
+const close=(b,x)=>b.u-x.u<.12||b.u-x.u<2*(x.se||0);
+/* ce qui cloche dans le coup joué, cause principale seulement */
+const links=(h,c)=>h.filter(x=>x!==c&&(col(x)===col(c)||val(x)===val(c))).length;
+function problem(v,me,b){const g0=cover(v.hand),lm=left(v,me),lb=left(v,b),gm=cover(lm),gb=cover(lb);
+ if(!lb.length)return'Tu pouvais poser toute ta main et gagner la manche tout de suite.';
+ if(me.play.length&&sameP(me,b)){const x=without(grp(gb,b.pick),[b.pick]),y=without(grp(gm,me.pick),[me.pick]);
+  if(x.length&&!y.length)return`Bonne pose, mais mauvaise reprise. Le ${nm(b.pick)} va avec ${famTxt(x)}, alors que le ${nm(me.pick)} reste seul.`;
+  if(val(b.pick)>val(me.pick)&&x.length===y.length)return`Bonne pose, mais mauvaise reprise. ${x.length?'Les deux cartes se rangent aussi bien':'Aucune des deux ne va avec ta main'} : dans ce cas, prends la plus haute, ici le ${nm(b.pick)}.`;
+  return`Bonne pose, mais mauvaise reprise. Le ${nm(b.pick)}${x.length?`, avec ${famTxt(x)},`:''} t’aide plus que le ${nm(me.pick)}${y.length?` avec ${famTxt(y)}`:''}.`}
+ if(!v.t.length&&gb.length<gm.length)return grp(g0,b.play[0]).length>1?`Sans le ${nm(b.play[0])}, il ne te resterait que ${gr(gb.length)} : ${lst(gb.map(famTxt))}. Avec ton choix, il en reste ${gm.length}.`:`Tu as ouvert avec le ${nm(me.play[0])}, qui allait avec d’autres cartes. Le ${nm(b.play[0])}, lui, forme un groupe à lui seul : c’était le moment de t’en débarrasser.`;
+ if(!v.t.length&&me.play.length===1&&b.play.length===1){const x=me.play[0],y=b.play[0],nx=links(v.hand,x),ny=links(v.hand,y),n=gr(gb.length);
+  if(gb.length===gm.length&&ny<nx)return`Les deux cartes te laissent ${n}. Mais le ${nm(x)} a ${pl(nx,'voisine')} de même couleur ou de même chiffre, et le ${nm(y)} ${ny?`seulement ${ny}`:'aucune'} : il te manquera moins.`;
+  if(gb.length===gm.length&&ny===nx&&val(y)<val(x))return`Ces deux cartes te manqueront autant l’une que l’autre. Dans ce cas, jette la plus petite : le ${nm(y)} sera plus dur à placer plus tard.`}
+ if(gb.length<gm.length)return`Ton coup te laisse ${gr(gm.length)} : ${lst(gm.map(famTxt))}. Avec le meilleur, tu n’en aurais que ${gb.length} : ${lst(gb.map(famTxt))}.`;
+ if(!me.play.length)return lb.length<lm.length?`Tu as passé alors que tu pouvais poser ${pl(b.play.length,'carte')} et n’en reprendre qu’une${gb.length<=g0.length?', sans ajouter de groupe':''}.`:`Tu as passé alors que tu pouvais échanger ${said(b.play)} contre le ${nm(b.pick)}, plus utile dans ta main.`;
+ if(!b.play.length)return lm.length>=v.hand.length?`Tu as joué sans rien y gagner : une carte posée, une reprise, et ${gr(gm.length)}. Passer gardait une meilleure main.`:`Tu as dépensé ${said(me.play)} trop tôt. Ces cartes valaient mieux pour finir ou pour prendre l’ouverture.`;
+ if(b.play.length>me.play.length)return`Tu pouvais poser une carte de plus : ${said(b.play)}. Il te resterait ${pl(lb.length,'carte')} au lieu de ${lm.length}.`;
+ if(b.open-me.open>.12)return`Ton coup est trop facile à battre. Avec ${said(b.play)}, tu ouvrirais le prochain tour dans ${pc(b.open)} des cas, contre ${pc(me.open)}.`;
+ const J=without(lb,lm),K=without(lm,lb),av=a=>a.reduce((x,c)=>x+val(c),0)/a.length;if(!J.length||!K.length)return'Les deux mains se ressemblent. L’écart apparaît plus loin dans la manche, dans les parties simulées.';
+ const w=J.map(c=>[c,without(grp(gb,c),[c])]).sort((x,y)=>y[1].length-x[1].length)[0];
+ return`Avec le meilleur coup, tu garderais ${lst(J.map(c=>'le '+nm(c)))} plutôt que ${lst(K.map(c=>'le '+nm(c)))}. ${w[1].length>=2?`Le ${nm(w[0])} complète ${famTxt(w[1])}.`:av(J)>av(K)+.5?'C’est plus haut, donc plus facile à rejouer.':'Ta main serait plus facile à poser ensuite.'}`}
+/* une leçon générale, choisie selon le cas ; chiffres mesurés par moteur/regles.c, à 4 joueurs */
+function lesson(v,me,b){const df=key(me)!==key(b),lb=left(v,b),gm=cover(left(v,me)).length,gb=cover(lb).length,g0=cover(v.hand).length,lo=Math.min(...v.counts);
+ const GR=['Compte tes groupes, pas tes cartes','Avant de valider, imagine ta main après le coup, reprise comprise. Avec 8 cartes en 2 groupes, on finit premier 2 fois sur 3. Avec 3 cartes en 3 groupes, presque jamais.'],
+ PI=['Deux questions avant de reprendre','Une carte va-t-elle avec un groupe que je garde ? Si oui, prends-la. Sinon, prends la plus haute : une petite carte seule est très dure à rejouer.'],
+ OU=['La recette de l’engage','1. Cherche les cartes dont le départ te laisse le moins de groupes. 2. Parmi elles, choisis celle qui a le moins de voisines de même couleur ou de même chiffre. 3. À égalité, la plus petite.'],
+ PL=['Cherche toujours la carte de plus','Une carte de plus que le centre bat n’importe quelle valeur. Un joueur qui n’y pense jamais gagne 7 % de ses manches, au lieu de 25 %.'],
+ PA=['Passe rarement, mais passe bien','Un bon joueur passe environ une fois sur sept quand il pourrait jouer : seulement si tous ses coups lui laissent une moins bonne main.'],
+ FR=['Pour ouvrir, frappe fort','Une seule carte est presque toujours battue, même un 9. Avec trois cartes qui commencent par un 9, tout le monde passe une fois sur deux. Avec quatre cartes, plus d’une fois sur deux.'],
+ UN=['Deux groupes : prépare la sortie','Sers-toi de l’un pour prendre l’ouverture et garde l’autre entier pour finir.'],
+ AL=[`Alerte : plus que ${pl(lo,'carte')} chez un adversaire`,'La manche peut s’arrêter à tout moment, et chaque carte gardée te coûte un point. À chances égales, choisis le coup qui te laisse le moins de cartes.'];
+ if(!lb.length)return['Commence toujours par là','À chaque tour, vérifie d’abord si tu peux poser toute ta main.'];
+ if(df){if(sameP(me,b)&&me.play.length)return PI;if(!v.t.length)return OU;if(gb<gm)return GR;if(!me.play.length||!b.play.length)return PA;if(b.play.length>me.play.length)return PL;if(b.open-me.open>.12)return FR;return GR}
+ if(lo<=2)return AL;if(!v.t.length)return OU;if(!b.play.length)return PA;if(gb===2)return UN;if(b.play.length>v.t.length)return PL;if(b.open>=.3)return FR;if(v.t.length>1)return PI;return GR}
+const tipH=(t)=>`<div class="tip ${/^Alerte/.test(t[0])?'al':''}">${/^Alerte/.test(t[0])?'':'<span>À retenir</span>'}<b>${nb(t[0])}</b>${nb(t[1])}</div>`;
+function table(v,me,b,two){const lm=left(v,me),lb=left(v,b),R=[['Finir premier',pc(me.win),pc(b.win),b.win-me.win>.03],['Points perdus en moyenne',pts(me.pts),pts(b.pts),me.pts-b.pts>.25],['Cartes restantes',lm.length,lb.length,lm.length>lb.length],['Groupes restants',fam(lm),fam(lb),fam(lm)>fam(lb)],['Ouvrir le prochain tour',pc(me.open),pc(b.open),b.open-me.open>.08]];
  return`<table><tr><th></th><th>Ton coup</th>${two?'<th>Meilleur</th>':''}</tr>${R.map(x=>`<tr><td>${x[0]}</td><td class="${two&&x[3]?'bad':''}">${x[1]}</td>${two?`<td>${x[2]}</td>`:''}</tr>`).join('')}</table>`}
-function crit(v,me,b,q){const two=key(me)!==key(b)&&q>0,k=risks(v,me);
- return`<h3>Ce que ton coup change</h3>${ul(effect(v,me))}${k.length?`<h3>Ce que tu risques</h3>${ul(k)}`:''}${two?`<h3>${q>1?'Comment faire mieux':'Encore un peu mieux'} : ${act(b).toLowerCase()}</h3>${ul(better(v,me,b))}`:''}${left(v,me).length?table(v,me,b,two):''}${tipH(tip(v,me,two?b:me))}`}
-const opts=(r,v)=>'<h3>Les meilleures options</h3>'+r.slice(0,4).map((a,i)=>{const l=left(v,a);return`<div class="opt ${i?'':'best'}" style="--w:${Math.round(a.win*100)}%"><span>${act(a)}</span><span>${pc(a.win)}</span><i></i>${l.length?`<small>Reste ${pl(l.length,'carte')} en ${pl(fam(l),'famille')}, ${pts(a.pts)} pt en moyenne, ${pc(a.open)} d’ouvrir ensuite</small>`:''}</div>`}).join('')+'<p class="fine">Le pourcentage est ta chance de finir la manche en premier, d’après des centaines de fins de manche simulées sans voir les mains cachées.</p>';
-const advice=(v,r)=>`<div class="crit"><h3>Pourquoi</h3>${ul(effect(v,r[0]))}${left(v,r[0]).length?`<h3>Ce que tu risques</h3>${ul(risks(v,r[0]))}`:''}${tipH(tip(v,r[0],r[0]))}`;
-function drawFoes(){$('foes').innerHTML=G.h.slice(1).map((h,i)=>`<div class="foe ${G.turn===i+1&&G.phase==='play'?'on':''}">${face(i+1)}<div class="tag"><b>${NAMES[i+1]}</b><span class="${h.length<4?'low':''}">${pl(h.length,'carte')}</span><br>${G.score[i+1]} pt${G.score[i+1]>1?'s':''}</div><div class="say">${G.say[i+1]}</div></div>`).join('')}
-function drawMid(){const pk=G.phase==='pick',t=desc(G.t);$('mid').innerHTML=`<div class="lab">${pk?'Touche la carte que tu veux reprendre':t.length?`${G.last?NAMES[G.last]+' a posé':'Tu as posé'} ${value(t)}`:G.turn?`${NAMES[G.turn]} ouvre le tour`:'Tu ouvres : pose une carte'}</div><div class="row">${t.length?t.map(c=>pk?card(c,'take',`data-take="${c}" id="tk${c}"`,'button'):card(c)).join(''):'<div class="empty"></div>'}</div>`}
+const nb=x=>x.replace(/ ([:?!;%»])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
+const sec=(t,x)=>x?`<h3>${t}</h3><p>${nb(x)}</p>`:'';
+function crit(v,me,b,q,r){const two=q>0,d=danger(v,me),vs=two?versus(b,me):'';
+ return`${two?mv(me,'Toi')+mv(b,'Mieux'):mv(me)}${sec(two?'Pourquoi':'Pourquoi c’est bien',two?problem(v,me,b):reason(v,me,r))}${sec(vs?'Ce que ça te coûte':'Ce que tu risques',[vs?`Le meilleur coup donnait ${vs} avec le tien.`:'',d].filter(Boolean).join(' '))}${sec('Et maintenant',plan(v,me))}${tipH(lesson(v,me,two?b:me))}${left(v,me).length?`<details><summary>Voir les chiffres</summary>${table(v,me,b,two)}${opts(r,v,v.t.length?4:9)}</details>`:''}`}
+const opts=(r,v,m=4)=>r.length<2?'':`<h3>Comparer les options</h3>`+r.slice(0,m).map((a,i)=>{const l=left(v,a);return`<div class="opt ${i?'':'best'}" style="--w:${Math.round(a.win*100)}%"><span>${act(a)}</span><span>${pc(a.win)}</span><i></i>${l.length?`<small>Reste ${pl(l.length,'carte')} en ${gr(fam(l))}, ${pts(a.pts)} pt perdu en moyenne</small>`:''}</div>`}).join('')+`<p class="fine">Le pourcentage est ta chance de finir premier, d’après ${r[0].k>1500?'des milliers':'des centaines'} de fins de manche simulées. Le classement tient aussi compte des points.</p>`;
+const conf=(r)=>r.length<2?'':close(r[0],r[1])?`<p class="conf">Choix serré : ${act(r[1]).toLowerCase()} se vaut presque.</p>`:r[0].u-r[1].u>.4?'<p class="conf net">Choix net : rien d’autre ne s’en approche.</p>':'';
+const advice=(v,r,bt='')=>{const a=r[0];return`<div class="crit">${mv(a)}${bt}${conf(r)}${sec('Pourquoi',reason(v,a,r))}${sec('Et ensuite',plan(v,a))}${left(v,a).length&&danger(v,a)?`<p class="warn">${danger(v,a)}</p>`:''}${tipH(lesson(v,a,a))}`};
+function drawFoes(){$('foes').innerHTML=G.h.slice(1).map((h,i)=>`<div class="foe ${G.turn===i+1&&G.phase==='play'?'on':''}">${face(i+1)}<div class="tag"><b>${NAMES[i+1]}</b><span class="${h.length<4?'low':''}">${pl(h.length,'carte')}</span>${G.exo?'':`<br>${G.score[i+1]} pt${G.score[i+1]>1?'s':''}`}</div><div class="say">${G.say[i+1]}</div></div>`).join('')}
+function drawMid(){const pk=G.phase==='pick',t=desc(G.t);$('mid').innerHTML=`<div class="lab">${pk?'Touche la carte que tu veux reprendre':t.length?`${G.last?NAMES[G.last]+' a posé':'Tu as posé'} ${value(t)}`:G.turn?`${NAMES[G.turn]} ouvre le tour`:'Tu ouvres : pose une carte'}</div><div class="row">${t.length?t.map(c=>pk?card(c,'take'+(tipOn()&&A[0].pick===c&&sameP(A[0],{play:G.sel})?' adv':''),`data-take="${c}" id="tk${c}"`,'button'):card(c)).join(''):'<div class="empty"></div>'}</div>`}
 const VT=['Très bon coup','Bon coup','Coup imprécis','Erreur à retenir'];
-function drawCoach(){let h='';const v=G.verd;if(G.phase==='crit'){$('coach').innerHTML=`<h2 class="v${v.q}">${VT[v.q]}</h2><p>${dot(v.did)}</p><div class="crit">${v.txt}</div>`;return}
+function drawCoach(){let h='';const v=G.verd;if(G.phase==='crit'){$('coach').innerHTML=`<h2 class="v${v.q}">${G.exo?`<span class="note">${v.note}/10</span>`:''}${v.only?'Coup obligé':VT[v.q]}</h2><div class="crit">${v.txt}</div>`;return}
  if(v)h+=`<div class="verd"><p><b class="v${v.q}">${VT[v.q]}</b> : ${dot(v.did.toLowerCase())}</p><details><summary>Voir la critique</summary><div class="crit">${v.txt}</div></details>${U&&v.q>1&&!busy?'<div class="acts"><button id="undo">Reprendre mon coup</button></div>':''}</div>`;
  if(busy)h='<h2>Le coach regarde ton coup…</h2>';
  else if(G.cfg.coach==='sans')h+=G.turn?`<h2>${NAMES[G.turn]} réfléchit…</h2><p>Mode sans aide : le bilan t’attend en fin de manche.</p>`:`<h2>À toi de jouer</h2><p>${G.t.length?`Bats ${value(G.t)} avec ${pl(G.t.length,'carte')} ou ${G.t.length+1}, ou passe.`:'Pose une carte, ou toute ta main si elle est d’une seule couleur ou d’un seul chiffre.'}</p>`;
- else if(G.turn)h+=`<h2>${NAMES[G.turn]} réfléchit…</h2>${v?'':'<p>Regarde ce que les autres reprennent : ces cartes révèlent leurs familles.</p>'}`;
- else if(G.cfg.coach==='apres'&&!hint)h+='<h2>À toi de jouer</h2><p>Joue ton coup : je le critique ensuite, avant que les autres jouent.</p><div class="acts"><button id="hint">Voir le conseil</button></div>';
- else if(!A)h+='<h2>À toi de jouer</h2><p>Je calcule le meilleur coup…</p>';
- else h+=`<h2>Conseil : ${act(A[0]).replace(/^./,x=>x.toLowerCase())}</h2>${G.phase==='play'?'<div class="acts"><button id="doit">Faire ce coup</button></div>':''}${advice(view(0),A)}${opts(A,view(0))}</div>`;
+ else if(G.turn)h+=`<h2>${NAMES[G.turn]} réfléchit…</h2>${v?'':'<p>Regarde ce que les autres reprennent : ça te dit quelle couleur ou quel chiffre ils gardent.</p>'}`;
+ else if(G.cfg.coach==='apres'&&!hint)h+=G.exo?`<h2>${G.exo==='engage'?'Travaille ton engage':'Trouve le meilleur coup'}</h2><p>${EX[G.exo][1]||(G.t.length?`${G.last?NAMES[G.last]+' a':'Tu as'} posé ${value(G.t)}. Choisis tes cartes, ou passe.`:'Tout le monde a passé : c’est toi qui ouvres.')}</p>${G.exo==='coup'?'<div class="acts"><button id="skip">Autre tirage</button></div>':''}`:'<h2>À toi de jouer</h2><p>Joue ton coup : je le critique ensuite, avant que les autres jouent.</p><div class="acts"><button id="hint">Voir le conseil</button></div>';
+ else if(!A)h+='<h2>À toi de jouer</h2><p>Je simule la suite de la manche…</p>';
+ else h+=`<h2>${A[0].play.length?(A[0].play.length===G.h[0].length?'Pose tout !':'Je te conseille de jouer'):'Je te conseille de passer'}</h2>${advice(view(0),A,G.phase==='play'&&!G.exo?'<div class="acts"><button id="doit">Faire ce coup</button></div>':'')}${opts(A,view(0))}</div>`;
  $('coach').innerHTML=h}
+const tipOn=()=>A&&!busy&&G.turn===0&&(G.phase==='play'||G.phase==='pick')&&(G.cfg.coach==='avant'||hint);
 const srt=()=>G.cfg.coach==='sans'&&sort==='fam'?'col':sort;
 function order(){const h=G.h[0],so=srt();if(so==='val')return[h.slice().sort((a,b)=>val(b)-val(a)||a-b)];const g={};if(so==='col'){for(const c of h)(g[col(c)]=g[col(c)]||[]).push(c);return Object.values(g).map(desc)}return cover(h)}
 function drawDock(){const cr=G.phase==='crit',my=G.turn===0&&!busy&&!cr,s=G.sel,P=my?plays(G.h[0],G.t):[],k=s.slice().sort().join(),ok=P.some(p=>p.slice().sort().join()===k),t=G.t;
- let m='';if(my&&s.length&&!ok)m=s.length>1&&!same(s)?'Il faut la même couleur ou le même chiffre':!t.length?'Pour ouvrir : une seule carte, ou toute ta main si elle forme une famille':s.length<t.length||s.length>t.length+1?`Il faut ${t.length} ou ${t.length+1} cartes`:`${value(s)} ne bat pas ${value(t)}`;
- const nf=fam(G.h[0]),ls={fam:'familles',col:'couleurs',val:'chiffres'};
- $('dockin').innerHTML=`<div class="inf"><span aria-live="polite">${m||`${pl(G.h[0].length,'carte')}${G.cfg.coach==='sans'?'':` en ${pl(nf,'famille')}`}, ${G.score[0]} pt${G.score[0]>1?'s':''}`}</span><button id="sort">Tri : ${ls[srt()]}</button></div><div class="hand">${order().map((g,j)=>g.map((c,i)=>card(c,j&&!i?'gap':'',`id="h${c}" data-h="${c}" aria-pressed="${s.includes(c)}" ${G.phase==='pick'?'disabled':''}`,'button')).join('')).join('')}</div><div class="btns">${cr?'<button id="redo">Rejouer ce coup</button><button class="go" id="cont">Continuer</button>':G.phase==='pick'?'<button id="back">Annuler</button><span></span>':`<button id="pass" ${my&&t.length?'':'disabled'}>Passer</button><button class="go" id="play" ${ok?'':'disabled'}>${s.length?`Jouer ${value(s)}`:my?'Choisis':'Patiente…'}</button>`}${G.cfg.coach==='sans'||cr?'':`<button id="undo2" ${U&&!busy?'':'disabled'}>Retour</button>`}</div>`}
+ let m='';if(my&&s.length&&!ok)m=s.length>1&&!same(s)?'Il faut la même couleur ou le même chiffre':!t.length?'Pour ouvrir : une seule carte, ou toute ta main si tout va ensemble':s.length<t.length||s.length>t.length+1?`Il faut ${t.length} ou ${t.length+1} cartes`:`${value(s)} ne bat pas ${value(t)}`;
+ const nf=fam(G.h[0]),ls={fam:'groupes',col:'couleurs',val:'chiffres'};
+ $('dockin').innerHTML=`<div class="inf"><span aria-live="polite">${m||`${pl(G.h[0].length,'carte')}${G.cfg.coach==='sans'?'':` en ${gr(nf)}`}${G.exo?'':`, ${G.score[0]} pt${G.score[0]>1?'s':''}`}`}</span><button id="sort">Tri : ${ls[srt()]}</button></div><div class="hand">${order().map((g,j)=>g.map((c,i)=>card(c,(j&&!i?'gap':'')+(tipOn()&&A[0].play.includes(c)&&!s.includes(c)?' adv':''),`id="h${c}" data-h="${c}" aria-pressed="${s.includes(c)}" ${G.phase==='pick'?'disabled':''}`,'button')).join('')).join('')}</div><div class="btns">${cr?`<button id="redo">${G.exo?'Réessayer':'Rejouer ce coup'}</button><button class="go" id="cont">${G.exo?'Exercice suivant':'Continuer'}</button>`:G.phase==='pick'?'<button id="back">Annuler</button><span></span>':`${G.exo==='engage'?'<button id="skip">Autre tirage</button>':`<button id="pass" ${my&&t.length?'':'disabled'}>Passer</button>`}<button class="go" id="play" ${ok?'':'disabled'}>${s.length?`Jouer ${value(s)}`:my?'Choisis':'Patiente…'}</button>`}${G.exo&&!cr&&G.phase!=='pick'?'<button id="hint">Réponse</button>':''}${G.cfg.coach==='sans'||cr||G.exo?'':`<button id="undo2" ${U&&!busy?'':'disabled'}>Retour</button>`}</div>`}
 function drawOver(){const f=G.phase==='fin',mn=Math.min(...G.score),w=G.score.map((s,i)=>s===mn?i:-1).filter(i=>i>=0);
  $('overin').innerHTML=`<h2>${f?(w.includes(0)?(w.length>1?'Victoire partagée !':'Tu gagnes la partie !'):`${w.map(i=>NAMES[i]).join(' et ')} ${w.length>1?'gagnent':'gagne'} la partie`):G.win?`${NAMES[G.win]} finit la manche`:'Tu finis la manche !'}</h2><p>${G.tot?`Le coach approuve ${G.ok} de tes ${pl(G.tot,'décision')} depuis le début de la partie.`:''}</p>
  <div style="margin-top:12px">${G.score.map((s,i)=>[s,i]).sort((a,b)=>a[0]-b[0]).map(([s,i])=>`<div class="res"><b>${NAMES[i]}</b><div class="row">${G.h[i].length?desc(G.h[i]).map(c=>card(c)).join(''):'Main vide'}</div><b>${s} pt${s>1?'s':''}</b></div>`).join('')}</div>
  <div class="acts"><button class="go" id="next">${f?'Nouvelle partie':'Manche suivante'}</button>${U?'<button id="undo">Reprendre mon dernier coup</button>':''}${G.log?.length?'<button id="rev">Voir le bilan de mes coups</button>':''}<button id="set">Joueurs et réglages</button></div>${G.rev?.length?revs():''}`}
 function revs(){const e=G.rev.filter(x=>x.q>1);return`<div class="revs"><h2>${e.length?`${pl(e.length,'coup')} à revoir`:'Aucune erreur notable !'}</h2><p>${G.rev.length-e.length} bons coups sur ${G.rev.length} dans cette manche.</p>${e.map(x=>`<div><div class="row"><b>Ta main&nbsp;</b>${cover(x.v.hand).flat().map(c=>card(c)).join('')}</div><div class="row"><b>Centre&nbsp;</b>${x.v.t.length?desc(x.v.t).map(c=>card(c)).join(''):'vide'}</div><p><b class="v${x.q}">${x.q===3?'Erreur':'Imprécis'}</b> : ${x.did.toLowerCase()}.</p><details><summary>Voir la critique</summary><div class="crit">${x.txt}</div></details></div>`).join('')}</div>`}
-function draw(){$('modeline').textContent=`${pl(G.n,'joueur')}, niveau ${LV[G.cfg.level].toLowerCase()}, ${CO[G.cfg.coach]}`;const fo=document.activeElement?.id,ov=G.phase==='over'||G.phase==='fin';drawFoes();drawMid();$('over').hidden=!ov;$('dock').hidden=ov;document.querySelector('.coach').hidden=ov;if(ov)drawOver();else{drawCoach();drawDock()}if(fo)$(fo)?.focus({preventScroll:true})}
+function draw(){drawExo();$('modeline').textContent=G.exo?`Exercice, ${pl(G.n,'joueur')}`:`${pl(G.n,'joueur')}, niveau ${LV[G.cfg.level].toLowerCase()}, ${CO[G.cfg.coach]}`;const fo=document.activeElement?.id,ov=G.phase==='over'||G.phase==='fin';drawFoes();drawMid();$('over').hidden=!ov;$('dock').hidden=ov;document.querySelector('.coach').hidden=ov;if(ov)drawOver();else{drawCoach();drawDock()}if(fo)$(fo)?.focus({preventScroll:true})}
 const back=()=>{if(!U)return;G=JSON.parse(U);U=null;G.sel=[];G.phase='play';G.verd=null;flow()};
 $('jeu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=b.id;
  if(b.dataset.h){const c=+b.dataset.h;G.sel=G.sel.includes(c)?G.sel.filter(x=>x!==c):[...G.sel,c];drawDock();$(i)?.focus({preventScroll:true})}
  else if(b.dataset.take)mine({play:G.sel.slice(),pick:+b.dataset.take});
  else if(i==='play'){if(!G.t.length||G.sel.length===G.h[0].length)mine({play:G.sel.slice(),pick:-1});else if(G.t.length===1)mine({play:G.sel.slice(),pick:G.t[0]});else{G.phase='pick';draw();$('mid').scrollIntoView({block:'center'})}}
  else if(i==='pass')mine({play:[],pick:-1});else if(i==='back'){G.phase='play';draw()}
- else if(i==='doit'&&A)mine(A[0]);else if(i==='hint'){hint=true;drawCoach()}
+ else if(i==='doit'&&A)mine(A[0]);else if(i==='hint'){hint=true;if(G.exo)G.seen=1;drawCoach();drawDock()}
  else if(i==='sort'){sort={fam:'col',col:'val',val:G.cfg.coach==='sans'?'col':'fam'}[srt()];save();drawDock()}
  else if(i==='undo'||i==='undo2')back();
- else if(i==='rev')review();else if(i==='cont'){const a=G.pend;G.pend=null;G.phase='play';apply(a);scrollTo({top:0});flow()}else if(i==='redo'){redo();scrollTo({top:0});flow()}
+ else if(i==='rev')review();else if(i==='skip')newExo(G.exo);else if(i==='cont'&&G.exo){scrollTo({top:0});newExo(G.exo)}else if(i==='cont'){const a=G.pend;G.pend=null;G.phase='play';apply(a);scrollTo({top:0});flow()}else if(i==='redo'){redo();scrollTo({top:0});flow()}
  else if(i==='set')openCfg();
  else if(i==='next'){if(G.phase==='fin')openCfg();else{G.starter=(G.starter+1)%G.n;G.hand++;newHand()}}});
 const seg=(k,l,o)=>`<fieldset><legend>${l}</legend><div class="seg">${o.map(([v,t])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(cfg[k])===String(v)}">${t}</button>`).join('')}</div></fieldset>`;
 const drawCfg=()=>{const n=cfg.opp+1,st=S[cfg.level];$('cfg').innerHTML=`<fieldset><legend>Joueurs</legend><div class="step"><span>${n} : toi et ${NAMES.slice(1,n).join(', ')}</span><span style="white-space:nowrap;flex:none"><button type="button" id="pm" data-p="-1" aria-label="Retirer un joueur" ${n<3?'disabled':''}>−</button> <b>${n}</b> <button type="button" id="pp" data-p="1" aria-label="Ajouter un joueur" ${n>5?'disabled':''}>+</button></span></div></fieldset>`
- +seg('level','Difficulté',LV.map((t,i)=>[i,t]))+`<p class="fine">${['Les Vikings se trompent souvent. Parfait pour débuter.','Ils organisent bien leur main et ratent peu d’occasions.','Ils retiennent les cartes reprises et anticipent la fin de manche.'][cfg.level]}</p>`
+ +seg('level','Difficulté',LV.map((t,i)=>[i,t]))+`<p class="fine">${['Les Vikings se trompent souvent. Parfait pour débuter.','Ils organisent bien leur main et ratent peu d’occasions.','Ils utilisent la même stratégie que ton coach. Très durs à battre.'][cfg.level]}</p>`
  +seg('coach','Aide',[['avant','Aide avant'],['apres','Critique après'],['sans','Sans aide']])+`<p class="fine">${{avant:'Le coach donne le meilleur coup, les risques et les chiffres avant que tu joues.',apres:'Tu joues d’abord. Le jeu s’arrête et le coach critique ton coup, chiffres à l’appui.',sans:'Ni conseil, ni retour en arrière. Un bilan est proposé en fin de manche.'}[cfg.coach]}${cfg.coach==='sans'&&st?` Ton record à ce niveau : ${pl(st[0],'victoire')} sur ${pl(st[1],'partie')}.`:''}</p>`
  +seg('goal','Fin de partie',[[10,'10 pts'],[15,'15 pts'],[20,'20 pts']])+(G&&n!==G.n?'<p class="fine"><b>Avec « Appliquer », les joueurs changent à la prochaine manche.</b> Un nouveau venu part avec le score moyen.</p>':'')};
 const openCfg=()=>{old={...cfg};if(G)cfg={...G.cfg};drawCfg();$('dlg').showModal()};
@@ -297,8 +355,21 @@ $('cfg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return
 $('new').onclick=openCfg;$('dlg').oncancel=()=>{cfg=old};$('cancel').onclick=()=>{cfg=old;$('dlg').close()};
 $('start').onclick=()=>{$('dlg').close();show('jeu');newGame();scrollTo(0,0)};
 $('use').onclick=()=>{$('dlg').close();show('jeu');if(G.phase==='crit')redo();G.cfg={...cfg};if(cfg.coach==='sans'){U=null;G.verd=null}G.sel=[];if(G.phase==='pick')G.phase='play';flow()};
-function show(t){tab=t;for(const x of['jeu','main','regles']){$(x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t)}save()}
-for(const x of['jeu','main','regles'])$('t-'+x).onclick=()=>{show(x);scrollTo(0,0)};
+function show(t){if(t==='exo'&&tab!=='exo'){G0=G;G=X}else if(t!=='exo'&&tab==='exo'){X=G;G=G0}if((t==='exo')!==(tab==='exo')){run++;U=null;busy=false}tab=t;
+ for(const x of['main','regles'])$(x).hidden=x!==t;$('jeu').hidden=t!=='jeu'&&t!=='exo';$('exobar').hidden=t!=='exo';document.body.classList.toggle('drill',t==='exo');for(const x of['jeu','exo','main','regles'])$('t-'+x).setAttribute('aria-selected',x===t);save()}
+for(const x of['jeu','exo','main','regles'])$('t-'+x).onclick=()=>{const was=tab;show(x);scrollTo(0,0);if(x===was)return;if(x==='exo'){if(G)flow();else newExo('engage')}else if(x==='jeu')flow()};
+/* ---- exercices : une position tirée au sort, un coup, une note ---- */
+const EX={engage:['Mon engage','Tu ouvres la manche avec 9 cartes. Laquelle poses-tu ?'],coup:['Meilleur coup','']};
+async function newExo(kind,n=(G&&G.exo?G.n:(G0?G0.n:4))){const id=++run;await ready;if(id!==run)return;U=null;const c={opp:n-1,level:1,coach:'apres',goal:999};
+ const fresh=()=>{const d=shuffle(deck(n));G={exo:kind,n,cfg:c,score:Array(n).fill(0),h:[...Array(n)].map((_,i)=>d.slice(i*9,i*9+9)),t:[],pass:0,turn:kind==='engage'?0:Math.random()*n|0,known:[...Array(n)].map(()=>[]),out:[],pt:[],say:Array(n).fill(''),sel:[],phase:'play',verd:null,rev:[],log:[],ok:0,tot:0};G.last=G.starter=G.turn};
+ const list=m=>{const v=view(G.turn);return E?read(v,setup(v,m,null)):actions(v.hand,v.t).slice(0,m).map(a=>({...a,u:-a.s/4}))};
+ for(let t=0;t<120;t++){fresh();if(kind==='coup'){let k=2+Math.random()*22|0,g=0;while(G.phase==='play'&&g++<120&&(k-->0||G.turn)){const l=list(3);apply(Math.random()<.15?l[Math.random()*l.length|0]:l[0])}if(G.phase!=='play'||G.turn||(!G.t.length&&Math.random()<.7)||G.h[0].length<3)continue}
+  /* on garde les positions où le choix compte vraiment */
+  const l=list(12),w=l[0].play.length===G.h[0].length;if(w?Math.random()<.9:l.length<4||l[0].u-l[1].u<.06||l[0].u-l[Math.min(4,l.length-1)].u<.3)continue;break}
+ if(G.phase!=='play'||G.turn){fresh();G.turn=G.last=0}flow()}
+const exoStat=k=>S[k]||(S[k]={n:0,sum:0,run:0,best:0});
+function drawExo(){if(!G?.exo)return;const st=exoStat(G.exo);$('exobar').innerHTML=`<div class="seg">${Object.entries(EX).map(([k,x])=>`<button id="ex-${k}" data-x="${k}" aria-pressed="${k===G.exo}">${x[0]}</button>`).join('')}</div><div class="step"><span>${st.n?`Moyenne ${pts(st.sum/st.n)}/10 sur ${pl(st.n,'exercice')}. Série : ${st.run}, record ${st.best}.`:'Seul ton premier essai est noté.'}</span><span style="white-space:nowrap;flex:none"><button id="xm" data-j="-1" aria-label="Retirer un joueur" ${G.n<3?'disabled':''}>−</button> <b>${G.n}</b> <button id="xp" data-j="1" aria-label="Ajouter un joueur" ${G.n>5?'disabled':''}>+</button></span></div>`}
+$('exobar').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.x)newExo(b.dataset.x);else if(b.dataset.j)newExo(G.exo,G.n+ +b.dataset.j)};
 /* vraie main */
 const of=k=>Object.keys(R.st).filter(c=>R.st[c]===k).map(Number);
 function drawR(){const n=R.cnt.length+1,mx=n===2?36:54;$('mode').innerHTML=[['m','Ma main'],['c','Au centre'],['x','Déjà défaussées']].map(([k,t])=>`<button data-m="${k}" aria-pressed="${R.mode===k}">${t}</button>`).join('');
@@ -314,13 +385,13 @@ $('main').addEventListener('click',async e=>{const b=e.target.closest('button');
  else if(i==='rem'){R.cnt.pop();if(R.cnt.length===1)for(const c in R.st)if(c>35)delete R.st[c];stale();drawR()}
  else if(i==='clr'){R.st={};R.cnt=R.cnt.map(()=>9);stale();drawR()}
  else if(i==='ana'){const h=of('m'),t=of('c'),n=R.cnt.length+1;if(!h.length||(t.length&&!same(t))){$('ans').innerHTML=`<p>${h.length?'Les cartes du centre doivent partager une couleur ou un chiffre.':'Indique d’abord les cartes de ta main.'}</p>`;return}
-  stale();const j=R.job;$('ans').innerHTML='<h2>Je calcule…</h2>';const v={n,hand:h,t,last:t.length?n-1:0,pass:0,counts:R.cnt.slice(),known:R.cnt.map(()=>[]),out:of('x'),real:1},r=await analyse(v,{iters:1000,ms:2200,alive:()=>j===R.job});if(!r||j!==R.job)return;R.ans=r[0];
+  stale();const j=R.job;$('ans').innerHTML='<h2>Je calcule…</h2>';const v={n,hand:h,t,last:t.length?n-1:0,pass:0,counts:R.cnt.slice(),known:R.cnt.map(()=>[]),out:of('x'),real:1},r=await think(v,{ms:2500,max:6000,alive:()=>j===R.job});if(!r||j!==R.job)return;R.ans=r[0];
   $('ans').innerHTML=`<h2>${act(r[0])}</h2>${r[0].play.length&&r[0].play.length<h.length?'<div class="acts"><button id="done">J’ai joué ce coup</button></div>':''}${advice(v,r)}${opts(r,v)}</div>`;$('ans').scrollIntoView({block:'nearest'})}
  else if(i==='done'&&R.ans){for(const c of of('c'))R.st[c]='x';for(const c of R.ans.play)R.st[c]='x';if(R.ans.pick>=0)R.st[R.ans.pick]='m';R.mode='c';stale();drawR();$('ans').innerHTML='<p>Ta main est à jour. Au prochain tour, indique les nouvelles cartes du centre.</p>'}});
 const C=(c,v)=>c*9+v-1,ex=(a,t)=>`<div class="ex"><div class="row">${a.map(x=>card(x)).join('')}</div><span>${t}</span></div>`;
-$('rul').innerHTML='<h3>Former un nombre</h3>'+ex([C(3,8),C(3,4),C(3,2)],'Même couleur : les chiffres se rangent du plus grand au plus petit, donc 842.')+ex([C(0,6),C(2,6)],'Même chiffre : cela fait 66.')+'<h3>Ton tour</h3><p>Joue une valeur plus haute que le centre, avec autant de cartes ou une de plus. Puis reprends une carte de l’ancien centre ; les autres sont défaussées. Sinon, passe.</p>'+ex([C(1,9)],'Au centre : 9. Une seule carte ne peut plus le battre.')+ex([C(4,2),C(4,1)],'Deux cartes, 21 : ça passe ! Tu reprends le 9.')+'<h3>Fin du tour</h3><p>Quand tous les autres passent à la suite, le centre est vidé. La dernière personne à avoir joué ouvre avec une seule carte, ou pose toute sa main si elle forme une famille.</p>';
+$('rul').innerHTML='<h3>Former un nombre</h3>'+ex([C(3,8),C(3,4),C(3,2)],'Même couleur : les chiffres se rangent du plus grand au plus petit, donc 842.')+ex([C(0,6),C(2,6)],'Même chiffre : cela fait 66.')+'<h3>Ton tour</h3><p>Joue une valeur plus haute que le centre, avec autant de cartes ou une de plus. Puis reprends une carte de l’ancien centre ; les autres sont défaussées. Sinon, passe.</p>'+ex([C(1,9)],'Au centre : 9. Une seule carte ne peut plus le battre.')+ex([C(4,2),C(4,1)],'Deux cartes, 21 : ça passe ! Tu reprends le 9.')+'<h3>Fin du tour</h3><p>Quand tous les autres passent à la suite, le centre est vidé. La dernière personne à avoir joué ouvre avec une seule carte, ou pose toute sa main si elle est d’une seule couleur ou d’un seul chiffre.</p>';
 const boot=d=>{try{if(!d||!d.G)d=JSON.parse(localStorage.getItem(LS))}catch(e){d=null}
- if(d&&d.G){cfg=d.cfg;G=d.G;S=d.S||{};sort=d.sort||'fam';Object.assign(R,d.R);drawR();show(d.tab||'jeu');if(G.phase==='pick')G.phase='play';flow()}else{drawR();newGame()}};
+ if(d&&d.G){cfg=d.cfg;G=d.G;X=d.X||null;S=d.S||{};sort=d.sort||'fam';Object.assign(R,d.R);drawR();if(d.tab==='exo'&&!X)d.tab='jeu';show(d.tab||'jeu');if(G.phase==='pick')G.phase='play';flow()}else{drawR();newGame()}};
 const hot=window.claude?.hot;hot?.snapshot?.(state);hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>
