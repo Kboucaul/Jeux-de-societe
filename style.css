@@ -130,3 +130,11 @@ main:not([hidden]){animation:entre .28s ease-out}@keyframes entre{from{opacity:0
 #insin:focus{outline:none}
 @media(max-width:359px){.po>svg{width:52%}.po-p h2{font-size:36px}.po-c h2{font-size:46px}.po>div>p{max-width:50%}.pb button{padding-inline:6px;font-size:15px}}
 @media(max-width:359px){.po-o>div>p{max-width:66%}}
+.tour{position:absolute;left:50%;top:0;display:flex;align-items:center;gap:8px;min-height:32px;padding:4px 16px 4px 12px;border-radius:99px;background:#ffc62e;color:#2b1a00;font-weight:800;font-size:15px;line-height:1.2;white-space:nowrap;box-shadow:0 3px 10px #0005;transform:translate(-50%,10%) scale(.7);opacity:0;visibility:hidden;transition:transform .2s ease-in,opacity .2s,visibility 0s .2s;pointer-events:none}
+.tour i{width:9px;height:9px;border-radius:50%;background:#c8321a;flex:none}
+.dock.moi .tour{transform:translate(-50%,-50%);opacity:1;visibility:visible;transition:transform .42s cubic-bezier(.2,1.5,.4,1),opacity .15s;animation:rappel 10s 10s infinite}.dock.moi .tour i{animation:point 1.8s ease-in-out infinite}
+.dock::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:#ffc62e;transform:scaleX(0);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.3,1),opacity .25s}.dock.moi::before{transform:none;opacity:1}
+.dock{transition:box-shadow .35s;padding-top:20px}.dock.moi{box-shadow:0 -6px 26px #ffc62e70}.dock>.wrap{transition:opacity .35s}.dock.attente>.wrap{opacity:.72}
+.coach{padding-bottom:26px}
+@keyframes point{50%{box-shadow:0 0 0 6px #c8321a2e;transform:scale(1.15)}}@keyframes rappel{0%,7%,100%{translate:0 0}2%{translate:0 -7px}4%{translate:0 0}5.500%{translate:0 -3px}}
+@media(prefers-reduced-motion:reduce){.tour,.dock.moi .tour,.dock::before,.dock,.dock>.wrap{transition:none}.dock.moi .tour,.dock.moi .tour i{animation:none}}

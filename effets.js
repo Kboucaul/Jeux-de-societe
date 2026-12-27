@@ -34,3 +34,10 @@ function tableFx(t){const g=t.g,n=g.n,seat=p=>p===t.me?($('tdk').hidden?$('tm'):
   if(g.out.length&&once('pplay',k)){const tr=g.trick.length?g.trick:g.last.cards,c=$('tm').querySelectorAll('.trick .pp');fly(c[tr.length-1],seat(tr[tr.length-1][0]));son('carte');
    if(!g.trick.length&&g.last)setTimeout(()=>{if(!onTable(t))return;const q=g.last;if(q.pts){rise(seat(q.win),`+${q.pts}`,q.win===t.me);son('prend')}},420)}}
  if(t.net&&GF[t.game].todo(g).includes(t.me)&&once('ttour',stampOf(t)))son('tour')}
+/* ---- « à toi de jouer » : le même signe dans les trois jeux ----
+   À mon tour, une étiquette dorée se pose sur ma main, qui s'éclaire ; quand j'attends, ma main s'assombrit un peu.
+   etat : 'moi', 'attente' ou '' (critique, exercice, fin de manche : aucun signe). cle change à chaque nouveau tour. */
+const tours={};
+function tour(d,etat,txt,cle){const moi=etat==='moi',e=d.querySelector('.tour span'),neuf=moi&&tours[d.id]!==cle;d.classList.toggle('moi',moi);d.classList.toggle('attente',etat==='attente');tours[d.id]=moi?cle:'';
+ if(moi){if(e.textContent!==txt)e.textContent=txt}else setTimeout(()=>{if(!d.classList.contains('moi'))e.textContent=''},260);
+ if(!neuf||calm()||d.hidden)return;d.querySelectorAll('.hand button').forEach((c,i)=>{if(!c.getAnimations().some(a=>a.playState==='running'))c.animate([{transform:'none'},{transform:'translateY(-9px)',offset:.45},{transform:'none'}],{duration:380,delay:120+i*26,easing:'ease-out'})})}
