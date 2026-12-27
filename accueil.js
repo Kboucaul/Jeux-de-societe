@@ -13,7 +13,9 @@ $('hub').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 for(const[i,h]of Object.entries({xc1:c(C(1,6))+'<em>ta carte</em>'+c(C(1,7))+'<em>en face : aucun trou</em>',xc2:c(C(0,4))+'<em>ta carte</em>'+c(C(0,9))+'<em>en face : le trou va de 5 à 8</em>',xc3:[1,18].map(v=>c(C(3,v))).join('')+'<em>1 point</em>'+[5,14].map(v=>c(C(3,v))).join('')+'<em>2 points</em>'+[8,11].map(v=>c(C(3,v))).join('')+'<em>3 points</em>',
  xp1:[8,12,29,35].map(x=>p(x)).join('')+'<em>40 cartes, de 1 à 10</em>'+[40,51,59].map(x=>p(x)).join('')+'<em>20 Payoo, de 1 à 20</em>',xp2:p(16,{pap:16})+'<em>le 7 désigné par le dé : 40 points</em>'}))$(i).innerHTML=h}
 for(const b of document.querySelectorAll('[data-son]'))b.onclick=()=>setSon(!SON);$('snd').onchange=e=>setSon(e.target.checked);if(!SON)setSon(false);else $('snd').checked=true;
+/* les aides sont coupées par défaut en solo : appliqué une seule fois aux parties déjà enregistrées, ensuite chacun règle comme il veut */
+function sansAide(){try{if(localStorage.getItem('tablee-sans-aide'))return;localStorage.setItem('tablee-sans-aide','1');cfg.coach='sans';if(G?.cfg&&!G.exo){if(G.phase==='crit')redo();G.cfg.coach='sans';G.verd=null}for(const t of Object.values(TS))t.cfg.coach='sans';saveT()}catch(e){}}
 const boot=d=>{let scr='hub';try{scr=sessionStorage.getItem('ecran')||'hub'}catch(e){}try{if(!d||!d.G&&!d.S)d=JSON.parse(localStorage.getItem(LS))}catch(e){d=null}
- loadT();if(d){cfg=d.cfg||cfg;G=d.G||null;Gs.exo=d.X||null;S=d.S||{};sort=d.sort||'fam';Object.assign(R,d.R||{})}drawR();if(G&&G.phase==='pick')G.phase='play';if(!(scr in GT)&&scr!=='net')scr='hub';if(scr==='exo'&&!Gs.exo)scr='jeu';
+ loadT();if(d){cfg=d.cfg||cfg;G=d.G||null;Gs.exo=d.X||null;S=d.S||{};sort=d.sort||'fam';Object.assign(R,d.R||{})}sansAide();drawR();if(G&&G.phase==='pick')G.phase='play';if(!(scr in GT)&&scr!=='net')scr='hub';if(scr==='exo'&&!Gs.exo)scr='jeu';
  tab='hub';go(scr);netBoot();if(tab==='hub')hubDraw()};
 const hot=window.claude?.hot;hot?.snapshot?.(state);hot?.ready?hot.ready(boot):boot(hot?.data);
