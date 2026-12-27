@@ -9,7 +9,10 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();demande=e;insDraw(
 addEventListener('appinstalled',()=>{demande=null;$('hins').hidden=true;$('insd').close();tell('Le jeu est installé. Retrouve son icône sur ton écran d’accueil.')});
 const IC={part:'<path d="M8 10H6v11h12V10h-2M12 15V3M8.500 6.500L12 3l3.500 3.500"/>',menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',pts:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>',ptv:'<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="4"/>',plus:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>',tel:'<rect x="6" y="2.500" width="12" height="19" rx="3"/><path d="M12 8v6M9.500 11.500L12 14l2.500-2.500"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>'};
 const geste=(i,t,x)=>`<li><i><svg viewBox="0 0 24 24" aria-hidden="true">${IC[i]}</svg></i><div><b>${t}</b>${x?`<small>${x}</small>`:''}</div></li>`;
-function insDraw(){$('hins').hidden=APPLI||!netOK||!IOS&&!ANDR&&!demande}
+const range=v=>{try{if(v)localStorage.setItem('tablee-bandeau','1');return localStorage.getItem('tablee-bandeau')==='1'}catch(e){return false}};
+function insDraw(){const b=$('hins'),bas=APPLI||range();b.hidden=!netOK||!APPLI&&!IOS&&!ANDR&&!demande;
+ if(bas)$('hfr').parentNode.after(b);b.className=bas?'ins':'ins haut';
+ b.innerHTML=APPLI?'<p><b>Application installée</b><small>Envoie le jeu à tes amis, ils pourront l’installer aussi.</small></p><button data-in="envoi">Envoyer</button>':`<p><b>Installe le jeu</b><small>Il s’ouvre comme une vraie application.</small></p><button data-in="go">Installer</button>${bas?'':'<button class="fx" data-in="non" aria-label="Fermer ce bandeau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'}`}
 function insSheet(){const fin='<button id="insx">Fermer</button>';let h;
  if(DANS)h=`<h2>Encore une étape</h2><p>Tu es dans une autre application, qui bloque l’installation. Ouvre le jeu dans ${IOS?'Safari':'Chrome'}, puis touche Installer.</p><button class="go" id="inslk">Copier le lien</button>`;
  else if(demande)h='<h2>Tout est prêt</h2><p>Ton téléphone va te demander de confirmer.</p><button class="go" id="insgo">Installer maintenant</button>';
@@ -19,6 +22,14 @@ function insSheet(){const fin='<button id="insx">Fermer</button>';let h;
 async function installer(){if(demande){const d=demande;demande=null;$('insd').close();try{await d.prompt();await d.userChoice}catch(e){}return insDraw()}
  copie=false;if(IOS&&!DANS&&ME.name&&ME.fc)try{await navigator.clipboard.writeText(monLien());copie=true}catch(e){}
  insSheet();if(!$('insd').open)$('insd').showModal()}
-$('hinb').onclick=installer;
+$('hins').onclick=async e=>{const i=e.target.closest('button')?.dataset.in;if(i==='go')installer();else if(i==='non'){range(true);insDraw();tell('Tu retrouveras le bouton Installer en bas de l’accueil.')}
+ else if(i==='envoi'){const text='Viens jouer à Odin, Cabanga et Papayoo avec moi : '+base();if(navigator.share)try{await navigator.share({text})}catch(x){}else try{await navigator.clipboard.writeText(text);tell('Lien copié.')}catch(x){tell(base())}}};
+/* ---- mises à jour : une application installée n'a pas de bouton « recharger » ----
+   Au démarrage et à chaque retour dans le jeu, on compare le numéro de version du site à celui de la page ouverte. */
+const VER=+((document.currentScript?.src.match(/v=(\d+)/)||[])[1]||0);let vuA=0;
+async function maj(){if(!VER||document.hidden||Date.now()-vuA<6e4)return;vuA=Date.now();try{const t=await(await fetch(location.pathname,{cache:'reload'})).text(),v=+((t.match(/installer\.js\?v=(\d+)/)||[])[1]||0);if(!(v>VER))return;
+  const fait=sessionStorage.getItem('maj')===String(v),f=()=>{sessionStorage.setItem('maj',v);location.reload()};
+  if(!fait&&tab==='hub'&&!N&&!document.querySelector('dialog[open]'))return f();F.q={txt:'Une nouvelle version du jeu est prête. Ta partie sera gardée.',oui:'Mettre à jour',f};toasts()}catch(e){}}
+document.addEventListener('visibilitychange',maj);setTimeout(maj,1500);
 $('insd').onclick=async e=>{const i=e.target.closest('button')?.id;if(e.target===$('insd')||i==='insx')$('insd').close();else if(i==='insgo')installer();else if(i==='inslk'){try{await navigator.clipboard.writeText(base());e.target.textContent='Lien copié'}catch(x){e.target.textContent=base()}}};
 insDraw();
