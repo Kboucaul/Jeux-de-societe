@@ -12,6 +12,8 @@ Sans serveur ni installation. Chaque envoi sur `main` republie la page (GitHub A
 | `odin.js`, `moteur.js` | Odin : jeu, coach, exercices, analyse d'une vraie main |
 | `cabanga.js`, `papayoo.js` | règles, adversaires et simulations de chaque jeu |
 | `table.js` | table commune à Cabanga et Papayoo, en solo et en ligne |
+| `effets.js` | sons, cartes animées, confettis |
+| `logo.svg`, `apercu.jpg` | logo et image d'aperçu des liens partagés |
 | `enligne.js` | salons, synchronisation, amis, profil, invitations |
 
 Pour ajouter un jeu : un fichier de règles avec `deal`, `act`, `todo`, `know`, `think` et `bot`, une entrée dans `GM` et `GF` (`enligne.js`), une interface dans `GU` (`table.js`).

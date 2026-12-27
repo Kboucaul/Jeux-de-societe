@@ -39,7 +39,7 @@ function tableDraw(t){if(!onTable(t))return;const g=t.g,u=GU[t.game],td=GF[t.gam
  $('tbg').innerHTML!==u.bg&&($('tbg').innerHTML=u.bg);
  $('tf').className='foes'+(o.length>5?' many':'');$('tf').innerHTML=o.map(p=>`<div class="foe ${td.includes(p)&&!ov?'on':''}">${avatar(t.looks[p])}<div class="tag"><b>${nmT(t,p)}</b><span class="${g.hand[p].length<3?'low':''}">${pl(g.hand[p].length,'carte')}</span>${t.game==='cabanga'?',':''} <span class="nw">${u.sub(t,p)}</span></div></div>`).join('');
  $('tm').innerHTML=u.mid(t);$('to').hidden=!ov;$('tdk').hidden=ov;$('tc').parentNode.hidden=ov;if(ov)$('toi').innerHTML=overT(t);else{$('tc').innerHTML=coachT(t,td);$('tdi').innerHTML=u.dock(t,td.includes(me)&&!t.busy)}
- if(fo)$(fo)?.focus({preventScroll:true});u.fx?.(t)}
+ if(fo)$(fo)?.focus({preventScroll:true});u.fx?.(t);tableFx(t)}
 const verdH=v=>v?`<div class="verd"><p><b class="v${v.q}">${VQ[v.q]}</b> : ${v.did}</p>${v.txt?`<p>${nb(v.txt)}</p>`:''}</div>`:'';
 function coachT(t,td){const g=t.g,u=GU[t.game],me=t.me,gone=goneT(t),v=verdH(t.verd);if(t.busy)return'<h2>Le coach regarde ton coup…</h2>';
  if(gone.length)return`<h2>${nmT(t,gone[0])} ne répond plus</h2><p>Attends son retour, ou laisse un Viking jouer ce coup à sa place.</p><div class="acts"><button data-sub="${gone[0]}">Faire jouer un Viking</button></div>`;
@@ -48,7 +48,7 @@ function coachT(t,td){const g=t.g,u=GU[t.game],me=t.me,gone=goneT(t),v=verdH(t.v
  return v+(t.an?u.advice(t,t.an):`<h2>À toi de jouer</h2><p>Je simule la suite de la manche…</p>`)}
 function overT(t){const g=t.g,u=GU[t.game],f=g.phase==='fin',mn=Math.min(...g.score),w=g.score.map((s,i)=>s===mn?i:-1).filter(i=>i>=0),me=t.me;
  const h=f?(w.includes(me)?(w.length>1?'Victoire partagée !':'Tu gagnes la partie !'):`${lst(w.map(i=>nmT(t,i)))} ${w.length>1?'gagnent':'gagne'} la partie`):u.overTitle(t);
- return`<h2>${h}</h2><p>${u.overSub(t)}</p><div style="margin-top:12px">${g.score.map((s,i)=>[s,i]).sort((a,b)=>a[0]-b[0]).map(([s,i])=>`<div class="res"><b>${nmT(t,i)}</b><div class="row">${u.overRow(t,i)}</div><b>${s} pt${s>1?'s':''}</b></div>`).join('')}</div>
+ return`<h2>${h}</h2><p>${u.overSub(t)}</p><div style="margin-top:12px">${g.score.map((s,i)=>[s,i]).sort((a,b)=>a[0]-b[0]).map(([s,i])=>`<div class="res ${i===me?'me':''}"><span class="rav">${avatar(i===me?ME.look:t.looks[i])}${s===mn&&f?CROWN:''}</span><b>${nmT(t,i)}</b><div class="row">${u.overRow(t,i)}</div><b>${s} pt${s>1?'s':''}</b></div>`).join('')}</div>
  <div class="acts"><button class="go" data-next="1">${f?(t.net?'Rejouer ensemble':'Nouvelle partie'):'Manche suivante'}</button>${t.net&&f?'<button data-next="lobby">Changer de jeu</button>':''}${t.net?Z.seats.filter(x=>!x.bot&&x.id!==N.id&&!friendId(x.id)&&!ME.out.some(o=>o.id===x.id)).map(x=>`<button data-af="${x.id}">Ajouter ${x.name} en ami</button>`).join(''):'<button data-set="1">Joueurs et réglages</button>'}</div>`}
 $('table').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!T)return;const d=b.dataset,t=T,g=t.g;
  if(d.next==='lobby')return commit({phase:'lobby',g:null,k:Z.k+1});if(d.next)return nextHand(t);if(d.set)return openTcfg();if(d.af)return askSeat(d.af);
