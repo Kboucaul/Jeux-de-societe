@@ -8,7 +8,7 @@ function pure(x,d=0){if(x===null||x===true||x===false)return x;if(typeof x==='nu
    Tout est chiffré avec le code de la partie. L'état complet est gardé par chaque joueur et par les relais :
    si quelqu'un ferme la page, il retrouve la partie en la rouvrant. */
 const RELAIS=window.ODIN_RELAIS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
-const SITE='https://kboucaul.github.io/Odin/',NK='entraineur-odin-net',AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const SITE='https://kboucaul.github.io/Jeux-de-societe/',NK='entraineur-odin-net',AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 let N=null,Z=null,ME={id:'',name:'',tel:[],fc:'',fr:[],no:[],out:[],done:[],hid:false,look:0,st:[0,0],fin:'',sg:{}};
 const netOK=!window.claude&&!/claude/.test(location.hostname)&&!!window.crypto?.subtle&&!!window.WebSocket;
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>AL[x%AL.length]).join('');

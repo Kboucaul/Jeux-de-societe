@@ -2,7 +2,7 @@
 
 Trois jeux de cartes en français : Odin, Cabanga et Papayoo. On joue seul contre des adversaires simulés, avec un coach et trois niveaux, ou en ligne entre amis.
 
-Jouer : https://kboucaul.github.io/Odin/
+Jouer : https://kboucaul.github.io/Jeux-de-societe/
 
 Sans serveur ni installation. Chaque envoi sur `main` republie la page (GitHub Actions).
 
