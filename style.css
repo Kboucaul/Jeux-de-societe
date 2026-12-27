@@ -107,7 +107,7 @@ body[data-g=cabanga] #tm .lab{background:#073a2dcc;border-radius:12px;padding:6p
 .dock{margin-top:auto}#jeu{min-height:calc(100% - 78px)}
 .ex .cb,.ex .pp{flex:none!important}.ex em{margin-right:14px}
 .scene2 .foe .tag{padding:3px 5px}.scene2 .foe:nth-last-child(5):first-child .tag,.scene2 .foe:nth-last-child(5):first-child~.foe .tag{padding-inline:1px}.trick.many{gap:6px;min-height:70px}.trick.many .pp{width:36px;height:48px;font-size:18px}.trick.many>div{flex:0 0 23%}.trick.many .pp svg{width:12px;height:12px}
-@media(max-width:480px){#hme span{display:none}#hme{padding:3px}.hh h1{font-size:33px}}
+@media(max-width:480px){#hme span{display:none}#hme{padding:3px}.hh h1{font-size:30px;line-height:.95;white-space:normal;max-width:6.2em}}
 /* mouvement */
 main:not([hidden]){animation:entre .28s ease-out}@keyframes entre{from{opacity:0;transform:translateY(10px)}}
 .boat{animation:tangue 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 90%}@keyframes tangue{from{transform:rotate(-2.200deg) translateY(2px)}to{transform:rotate(2.200deg) translateY(-3px)}}.wave{animation:houle 6s ease-in-out infinite alternate}@keyframes houle{to{transform:translateX(-36px)}}

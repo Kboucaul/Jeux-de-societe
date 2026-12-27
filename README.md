@@ -1,4 +1,4 @@
-# La Tablée
+# Jeux de société
 
 Trois jeux de cartes en français : Odin, Cabanga et Papayoo. On joue seul contre des adversaires simulés, avec un coach et trois niveaux, ou en ligne entre amis.
 
