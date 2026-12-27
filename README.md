@@ -46,3 +46,7 @@ python3 emballe.py
 `moteur/reglage.mjs`, `faits.mjs` et `niveaux.mjs` (Node) règlent et mesurent Cabanga et Papayoo.
 
 Outil non officiel, d'après les règles publiées. Odin (Helvetiq), Cabanga (Amigo, Gigamic) et Papayoo (Gigamic) appartiennent à leurs éditeurs. Les dessins sont originaux.
+
+## Sauvegarde en ligne des profils
+
+`compte.js` : compte par e-mail et mot de passe sur Supabase, dans le même projet que le Cahier du CAP Électricien (un seul compte pour les deux). Le profil de jeu a sa propre table, `jeux_profils`, créée par `supabase/installation.sql`. La clé présente dans `compte.js` est la clé publique : la sécurité vient des règles de la table, chacun ne voit que sa ligne. Les contacts téléphoniques ne sont jamais envoyés.

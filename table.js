@@ -3,7 +3,7 @@
 let T=null,runT=0,TS={},ST={};const TK='tablee-solo',TNM=['Toi','Astrid','Bjorn','Freya','Leif','Sigrid','Olaf','Inga'],TLK=[0,0,44,13,70,27,59,2];
 const VQ=['Très bon coup','Bon coup','Coup imprécis','Erreur à retenir'];
 const newSolo=(game,cfg)=>({game,cfg:{...cfg},net:false,me:0,sel:[],names:TNM.slice(0,cfg.opp+1),looks:TLK.slice(0,cfg.opp+1),g:GF[game].deal(cfg.opp+1,null,cfg.goal),verd:null});
-const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify({st:ST,...Object.fromEntries(Object.entries(TS).map(([k,t])=>[k,{game:t.game,cfg:t.cfg,g:t.g}]))}))}catch(e){}};
+const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify({st:ST,...Object.fromEntries(Object.entries(TS).map(([k,t])=>[k,{game:t.game,cfg:t.cfg,g:t.g}]))}))}catch(e){}window.cSale?.()};
 function loadT(){try{const d=JSON.parse(localStorage.getItem(TK)||'{}');ST=d.st||{};for(const k of Object.keys(GF))if(d[k]?.g){const t=d[k],n=t.g.n;GF[k].todo(t.g);TS[k]={...t,net:false,me:0,sel:[],names:TNM.slice(0,n),looks:TLK.slice(0,n),verd:null}}}catch(e){TS={}}}
 function soloOpen(game){if(!TS[game])TS[game]=newSolo(game,{opp:3,level:1,coach:'sans',goal:GM[game].def});saveT();tableOpen(TS[game])}
 function tableOpen(t){T=t;stepT()}

@@ -82,7 +82,7 @@ let cfg={opp:3,level:1,coach:'sans',goal:15},G=null,U=null,A=null,run=0,hint=fal
 let R={st:{},cnt:[9,9,9],mode:'m',ans:null,view:null};
 const LS='entraineur-odin-1';
 const state=()=>({cfg,G:ctx==='jeu'?G:Gs.jeu,X:ctx==='exo'?G:Gs.exo,S,sort,tab,R:{st:R.st,cnt:R.cnt,mode:R.mode}});
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(state()))}catch(e){}};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(state()))}catch(e){}window.cSale?.()};
 const view=p=>{const n=G.n,r=q=>(q-p+n)%n,o=[...Array(n-1)].map((_,i)=>(p+1+i)%n);return{n,hand:G.h[p].slice(),t:G.t.slice(),last:r(G.last),pass:G.pass,counts:o.map(q=>G.h[q].length),known:o.map(q=>G.known[q].slice()),pt:o.map(q=>(G.pt&&G.pt[q])||[]),out:G.out.slice()}};
 function newHand(){const N=G.cfg.opp+1;if(N!==G.n){while(G.score.length<N)G.score.push(Math.round(G.score.reduce((a,b)=>a+b)/G.score.length));G.score.length=N;G.n=N;G.starter%=N}G.log=[];G.rev=null;const d=shuffle(deck(G.n));G.h=[...Array(G.n)].map((_,i)=>d.slice(i*9,i*9+9));G.t=[];G.pass=0;G.turn=G.last=G.starter;G.known=G.h.map(()=>[]);G.out=[];G.pt=[];G.say=G.h.map(()=>'');G.sel=[];G.phase='play';G.verd=null;U=null;flow()}
 function newGame(){G={n:cfg.opp+1,cfg:{...cfg},score:Array(cfg.opp+1).fill(0),hand:1,starter:Math.random()*(cfg.opp+1)|0,ok:0,tot:0};newHand()}
