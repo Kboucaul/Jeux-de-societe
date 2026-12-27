@@ -10,6 +10,8 @@ Le jeu tient dans `index.html` et `moteur.js`, sans serveur ni installation. Cha
 
 Onglet « En ligne » : une partie de 2 à 6 joueurs par lien d'invitation, sans compte. Il n'y a pas de serveur à nous : les téléphones échangent par des relais MQTT publics et gratuits (EMQX, HiveMQ, Mosquitto), utilisés en même temps. Les messages sont chiffrés avec le code de la partie. Ces relais n'offrent aucune garantie de service ; la liste est dans `RELAIS`, dans `index.html`. Les numéros de téléphone saisis restent sur l'appareil.
 
+Amis et profil : chaque joueur a un code ami, qui sert d'adresse et de clé à sa boîte aux lettres sur les relais. Seuls les amis acceptés voient sa présence. Profil, amis et contacts sont enregistrés dans le navigateur de l'appareil. `sw.js` affiche les notifications tant que la page tourne en arrière-plan ; prévenir quelqu'un dont le jeu est fermé demanderait un serveur d'envoi (Web Push).
+
 Limite connue : chaque téléphone connaît l'état complet de la partie. Quelqu'un qui fouille le code de la page pourrait voir les mains des autres.
 
 ## Le moteur
