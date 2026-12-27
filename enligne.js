@@ -161,8 +161,8 @@ function profDraw(){if(!netOK)return;const lob=N&&!$('nlob').hidden,slot=$(lob?'
  $('npok').textContent=first?(suite?.t==='p'?'Enregistrer et rejoindre':suite?.t==='ami'?'Enregistrer et ajouter mon ami':'Enregistrer mon profil'):'Enregistrer';$('npbt').textContent=cVu()?(first?'Récupérer avec un lien':'Autre méthode : un lien de sauvegarde'):first?'J’ai déjà un profil':'Sauvegarder ou récupérer mon profil';cDraw();
  if(first&&APPLI&&IOS&&!F.pv){F.pv=1;$('npb').open=true}$('npcw').hidden=!navigator.clipboard?.readText;$('npw').hidden=!prive;$('npw').textContent=prive?'Tu sembles être en navigation privée : ton profil sera effacé quand tu fermeras cet onglet. Ouvre plutôt le jeu dans un onglet normal.':'';
  $('npc').innerHTML=open?(edit||lob?'<h3>Mon profil</h3>':''):`${lob?'<h3>Mon profil</h3>':''}<div class="pl">${avatar(ME.look)}<span><b>${ME.name}</b><small>${ME.st[0]?`${pl(ME.st[0],'partie')} en ligne, ${pl(ME.st[1],'victoire')}`:'pas encore de partie en ligne'}</small></span><span class="bt"><button id="npe">Modifier</button></span></div>`;
- if(!open)return;const l=ME.look,sw=(k,a,v,t)=>`<div>${t}</div><div class="sw">${a.map((x,i)=>`<button data-${k}="${i}" style="--k:${x[0]}" aria-label="${t} ${x[1]}" aria-pressed="${i===v}"></button>`).join('')}</div>`;
- $('npa').innerHTML=avatar(l);$('npsw').innerHTML=sw('ph',HAIR,l%6,'Cheveux')+sw('pt',TUN,(l/6|0)%6,'Tunique')+`<div class="seg">${[['0','Sans barbe'],['1','Avec barbe']].map(([v,t])=>`<button data-pb="${v}" aria-pressed="${(l>35)===(v==='1')}">${t}</button>`).join('')}</div>`;$('nhid').checked=!!ME.hid}
+ if(!open)return;const l=ME.look;
+ const ox=$('npsw').querySelector('.ong')?.scrollLeft||0;$('npa').innerHTML=avatar(l)+'<div><b>Ton Viking</b><button type="button" data-has="1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3.400"/></svg>Au hasard</button></div>';$('npsw').innerHTML=atelier(l);$('npsw').querySelector('.ong').scrollLeft=ox;$('nhid').checked=!!ME.hid}
 /* enregistre le prénom écrit ; quiet : sans message, quand on quitte l'écran sans avoir appuyé sur le bouton */
 function profOk(quiet){const v=$('nname').value.trim(),neuf=!ME.name;if(!v){if(!quiet){$('npm').textContent='Écris d’abord ton prénom ou un pseudo.';$('nname').focus()}return false}
  ME.name=clean(v);$('nname').value=ME.name;$('npm').textContent='';$('nname').blur();edit=false;profSave();social();try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
@@ -177,14 +177,15 @@ async function coller(){let t='';try{t=await navigator.clipboard.readText()}catc
 function proposer(d){if(d.fc===ME.fc)return tell('Ce profil est déjà sur cet appareil.');F.q={txt:ME.name?`Remplacer ton profil <b>${ME.name}</b> par <b>${d.name}</b> ?`:`Récupérer le profil de <b>${d.name}</b> sur cet appareil ?`,oui:ME.name?'Remplacer':'Récupérer',f:()=>reprendre(d)};toasts()}
 /* nouveau prénom ou nouvelle tête : la table et les amis sont mis à jour */
 let pubT;function profSave(){saveN();profDraw();clearTimeout(pubT);pubT=setTimeout(()=>{const k=mySeat();if(N&&Z&&k>=0){const s=Z.seats[k];if(s.name!==ME.name||s.l!==ME.look)commit({seats:Z.seats.map((x,i)=>i===k?{...x,name:ME.name,l:ME.look}:x)})}yo(0)},500)}
-$('npro').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,l=ME.look,h=l%6,t=(l/6|0)%6,w=l>35?1:0;
+$('npro').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.id==='npe'){edit=true;profDraw();return}if(b.id==='npok')return void profOk();
  if(b.id==='npsv'){const t=monLien();if(!ME.fc)return;try{await navigator.clipboard.writeText(t);tell('Lien copié. Colle-le dans tes notes et ne le donne à personne.')}catch(x){$('nprs').value=t;tell('Copie le lien affiché dans la case, et garde-le pour toi.')}return}
  if(b.id==='npcl')return coller();
  if(b.id==='npgo'){const p=lireLien($('nprs').value);if(!p)return tell('Ce lien de sauvegarde n’est pas valable. Colle-le en entier.');return proposer(p)}
  if(b.id==='npdel'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Oui, tout effacer';$('npm').textContent='Ton prénom, tes amis, tes contacts et tes résultats en ligne seront supprimés de cet appareil. '+(cLie()?'Ta sauvegarde en ligne reste : reconnecte-toi pour tout retrouver.':'Tes amis devront te rajouter.');return}
   ME.fr.forEach(f=>send(f.fc,{k:'bye'}));if(N)leave();setTimeout(()=>{F.gone=true;try{localStorage.removeItem(NK);localStorage.removeItem(CK)}catch(e){}location.replace(location.pathname)},1200);b.disabled=true;return}
- if(d.ph!==undefined)ME.look=+d.ph+6*t+36*w;else if(d.pt!==undefined)ME.look=h+6*+d.pt+36*w;else if(d.pb!==undefined)ME.look=h+6*t+36*+d.pb;else return;const q=`[data-${d.ph!==undefined?'ph':d.pt!==undefined?'pt':'pb'}="${d.ph??d.pt??d.pb}"]`;profSave();$('npro').querySelector(q)?.focus()});
+ let q;if(d.on){ong=d.on;profDraw();q=`[data-on="${d.on}"]`;$('npro').querySelector(q)?.scrollIntoView({block:'nearest',inline:'center'})}else if(d.lk){const[k,v]=d.lk.split(':');ME.look=pose(ME.look,k,+v);profSave();q=`[data-lk="${d.lk}"]`}else if(d.has){ME.look=hasard();profSave();q='[data-has]'}else return;
+ $('npro').querySelector(q)?.focus({preventScroll:true})});
 $('nname').addEventListener('change',e=>{if(!ME.name||!e.target.value.trim())return;ME.name=clean(e.target.value);e.target.value=ME.name;profSave()});
 $('nname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();profOk()}});$('nname').addEventListener('input',()=>$('npm').textContent='');
 for(const[i,b]of[['nami','nadd'],['ncode','njoin'],['nprs','npgo']])$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();$(b).click()}});
@@ -227,7 +228,7 @@ $('net').addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(i==='nstart')netDeal(true);else if(i==='nshare')shareIt(b);else if(i==='ncopy')copyLink(b);
  else if(d.wg){wantG=d.wg;netDraw()}
  else if(d.gm){const x=GM[d.gm];commit({game:d.gm,goal:x.def})}
- else if(i==='nbot'){const u=[...DEF.slice(1),'Olaf','Inga'].find(x=>!Z.seats.some(s=>s.name===x))||'Erik';commit({seats:[...Z.seats,{id:'V'+rid(7),name:u,bot:true,l:Math.random()*72|0}]})}
+ else if(i==='nbot'){const u=[...DEF.slice(1),'Olaf','Inga'].find(x=>!Z.seats.some(s=>s.name===x))||'Erik';commit({seats:[...Z.seats,{id:'V'+rid(7),name:u,bot:true,l:TLK[TNM.indexOf(u)]||hasard()}]})}
  else if(d.af)askSeat(d.af);
  else if(d.rm)commit({seats:Z.seats.filter(s=>s.id!==d.rm),no:d.rm[0]==='V'?Z.no:[...Z.no,d.rm]});
  else if(i==='nres'){if(useName())enter(ME.code,ME.z)}

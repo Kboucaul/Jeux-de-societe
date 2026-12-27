@@ -1,6 +1,6 @@
 /* ==== table commune à Cabanga et Papayoo ====
    t = une table : jeu, état g, ma place, noms, réglages. Le même code sert en solo et en ligne. */
-let T=null,runT=0,TS={},ST={};const TK='tablee-solo',TNM=['Toi','Astrid','Bjorn','Freya','Leif','Sigrid','Olaf','Inga'],TLK=[0,0,44,13,70,27,59,2];
+let T=null,runT=0,TS={},ST={};const TK='tablee-solo',TNM=['Toi','Astrid','Bjorn','Freya','Leif','Sigrid','Olaf','Inga'];
 const VQ=['Très bon coup','Bon coup','Coup imprécis','Erreur à retenir'];
 const newSolo=(game,cfg)=>({game,cfg:{...cfg},net:false,me:0,sel:[],names:TNM.slice(0,cfg.opp+1),looks:TLK.slice(0,cfg.opp+1),g:GF[game].deal(cfg.opp+1,null,cfg.goal),verd:null});
 const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify({st:ST,...Object.fromEntries(Object.entries(TS).map(([k,t])=>[k,{game:t.game,cfg:t.cfg,g:t.g}]))}))}catch(e){}window.cSale?.()};
