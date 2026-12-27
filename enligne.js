@@ -12,7 +12,7 @@ const SITE='https://kboucaul.github.io/Jeux-de-societe/',NK='entraineur-odin-net
 let N=null,Z=null,ME={id:'',name:'',tel:[],fc:'',fr:[],no:[],out:[],done:[],hid:false,look:0,st:[0,0],fin:'',sg:{}};
 const netOK=!window.claude&&!/claude/.test(location.hostname)&&!!window.crypto?.subtle&&!!window.WebSocket;
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>AL[x%AL.length]).join('');
-const nice=c=>c.slice(0,4)+'-'+c.slice(4),okCode=s=>{const l=String(s||'').match(/#p-([A-Za-z0-9]{8})/),c=(l?l[1]:String(s||'')).toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length===8?c:''};
+const nice=c=>c.slice(0,4)+'-'+c.slice(4),okCode=s=>{const l=String(s||'').match(/#p-([A-Za-z0-9-]{8,9})/),c=(l?l[1]:String(s||'')).toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length===8?c:''};
 const clean=s=>String(s||'').replace(/[^\p{L}\p{N} '’.-]/gu,'').trim().slice(0,14)||'Joueur',cid=s=>String(s||'').replace(/[^A-Z0-9]/g,'').slice(0,12);
 const saveN=()=>{if(F.gone)return;try{localStorage.setItem(NK,JSON.stringify({...ME,code:N?.code||'',z:N?Z:null,log:N?.log,gid:N?.gid,at:Date.now()}))}catch(e){}};
 /* petit client MQTT 3.1.1 sur WebSocket */
@@ -120,7 +120,7 @@ async function social(){if(!netOK||!ME.name||F.on)return;F.on=true;F.t0=Date.now
  F.rl=RELAIS.map(u=>relay(u,c.topic,gotF,(r,up)=>{if(up){flush(r);yo(1)}friendsDraw()},[c.topic+'/m',c.topic+'/k/+']));setInterval(()=>{yo(0);if(tab==='net'||tab==='hub')friendsDraw()},25000);for(const o of ME.out)if(o.fc)send(o.fc,{k:'req',n:o.q},true);friendsDraw()}
 /* une demande ou une invitation traitée est effacée de la boîte, sur tous les relais */
 function done(n){ME.done=[n,...ME.done.filter(x=>x!==n)].slice(0,60);const t=F.slot[n];if(t)F.rl.forEach(r=>r.pub([],true,t));F.ask=F.ask.filter(x=>x.n!==n);F.inv=F.inv.filter(x=>x.n!==n);saveN();toasts();friendsDraw()}
-const tell=x=>{F.info.push(x);toasts();setTimeout(()=>{F.info=F.info.filter(y=>y!==x);toasts()},6000)};
+const tell=x=>{F.info=[...F.info.filter(y=>y!==x),x];toasts();setTimeout(()=>{F.info=F.info.filter(y=>y!==x);toasts()},6000)};
 function befriend(m){if(!friend(m.fc))ME.fr.push({fc:m.fc,n:m.name,id:m.id,l:lk(m.l),t:Date.now()});ME.no=ME.no.filter(x=>x!==m.fc);ME.out=ME.out.filter(o=>o.fc!==m.fc&&o.id!==m.id);F.seen[m.fc]=Date.now();saveN();send(m.fc,{k:'yo',r:1,b:0});if(tab==='net')netDraw()}
 function wants(m){if(m.fc===ME.fc||ME.no.includes(m.fc))return;if(friend(m.fc)||ME.out.some(o=>o.fc===m.fc||o.id===m.id)){const neuf=!friend(m.fc);befriend(m);send(m.fc,{k:'ok'},true);if(neuf)tell(`${m.name} et toi êtes maintenant amis.`);return done(m.n)}
  if(F.ask.length>9||F.ask.some(x=>x.fc===m.fc))return;F.ask.push(m);toasts();friendsDraw();notify(`${m.name} veut t’ajouter en ami`,'Ouvre le jeu pour répondre.','ami')}
@@ -159,7 +159,7 @@ function profDraw(){if(!netOK)return;const lob=N&&!$('nlob').hidden,slot=$(lob?'
  $('nft').textContent=first?(suite?.t==='p'?'On t’invite à jouer':suite?.t==='ami'?'On veut jouer avec toi':'Crée ton profil'):'Joue avec tes amis';
  $('nfp').textContent=first?(suite?'Crée ton profil en quelques secondes, et c’est parti.':'Un prénom et un Viking, c’est tout. Pas d’adresse e-mail ni de mot de passe.'):'Crée une partie, envoie le lien, et chacun joue sur son téléphone.';
  $('npok').textContent=first?(suite?.t==='p'?'Enregistrer et rejoindre':suite?.t==='ami'?'Enregistrer et ajouter mon ami':'Enregistrer mon profil'):'Enregistrer';$('npbt').textContent=first?'J’ai déjà un profil':'Sauvegarder ou récupérer mon profil';
- $('npw').hidden=!prive;$('npw').textContent=prive?'Tu sembles être en navigation privée : ton profil sera effacé quand tu fermeras cet onglet. Ouvre plutôt le jeu dans un onglet normal.':'';
+ if(first&&APPLI&&IOS&&!F.pv){F.pv=1;$('npb').open=true}$('npcw').hidden=!navigator.clipboard?.readText;$('npw').hidden=!prive;$('npw').textContent=prive?'Tu sembles être en navigation privée : ton profil sera effacé quand tu fermeras cet onglet. Ouvre plutôt le jeu dans un onglet normal.':'';
  $('npc').innerHTML=open?(edit||lob?'<h3>Mon profil</h3>':''):`${lob?'<h3>Mon profil</h3>':''}<div class="pl">${avatar(ME.look)}<span><b>${ME.name}</b><small>${ME.st[0]?`${pl(ME.st[0],'partie')} en ligne, ${pl(ME.st[1],'victoire')}`:'pas encore de partie en ligne'}</small></span><span class="bt"><button id="npe">Modifier</button></span></div>`;
  if(!open)return;const l=ME.look,sw=(k,a,v,t)=>`<div>${t}</div><div class="sw">${a.map((x,i)=>`<button data-${k}="${i}" style="--k:${x[0]}" aria-label="${t} ${x[1]}" aria-pressed="${i===v}"></button>`).join('')}</div>`;
  $('npa').innerHTML=avatar(l);$('npsw').innerHTML=sw('ph',HAIR,l%6,'Cheveux')+sw('pt',TUN,(l/6|0)%6,'Tunique')+`<div class="seg">${[['0','Sans barbe'],['1','Avec barbe']].map(([v,t])=>`<button data-pb="${v}" aria-pressed="${(l>35)===(v==='1')}">${t}</button>`).join('')}</div>`;$('nhid').checked=!!ME.hid}
@@ -173,12 +173,14 @@ const base=()=>/^https?:/.test(location.protocol)?location.origin+location.pathn
 const monLien=()=>base()+'#moi-'+b64u(JSON.stringify({id:ME.id,name:ME.name,fc:ME.fc,look:ME.look,st:ME.st,sg:ME.sg,fr:ME.fr.map(f=>({fc:f.fc,n:f.n,id:f.id,l:f.l}))}));
 function lireLien(s){const m=String(s).match(/moi-([\w-]{20,})/);if(!m)return null;try{const d=lireProfil(JSON.parse(ub64(m[1])));return d.name&&d.fc?d:null}catch(e){return null}}
 function reprendre(d){if(N)leave(true);ME={...d,tel:ME.tel||[]};saveN();F.gone=true;try{sessionStorage.setItem('retour',ME.name);sessionStorage.setItem('ecran','net')}catch(e){}location.replace(location.pathname+location.search);setTimeout(()=>location.reload(),60)}
+async function coller(){let t='';try{t=await navigator.clipboard.readText()}catch(x){if(tab!=='net')go('net');$('npb').open=true;$('nprs').focus();return tell('Appuie longuement dans la case, puis choisis Coller.')}const p=lireLien(t);if(!p)return tell('Aucun profil copié. Dans ton navigateur, ouvre le jeu et touche « Installer » : ton profil est copié tout seul.');ME.name?proposer(p):reprendre(p)}
 function proposer(d){if(d.fc===ME.fc)return tell('Ce profil est déjà sur cet appareil.');F.q={txt:ME.name?`Remplacer ton profil <b>${ME.name}</b> par <b>${d.name}</b> ?`:`Récupérer le profil de <b>${d.name}</b> sur cet appareil ?`,oui:ME.name?'Remplacer':'Récupérer',f:()=>reprendre(d)};toasts()}
 /* nouveau prénom ou nouvelle tête : la table et les amis sont mis à jour */
 let pubT;function profSave(){saveN();profDraw();clearTimeout(pubT);pubT=setTimeout(()=>{const k=mySeat();if(N&&Z&&k>=0){const s=Z.seats[k];if(s.name!==ME.name||s.l!==ME.look)commit({seats:Z.seats.map((x,i)=>i===k?{...x,name:ME.name,l:ME.look}:x)})}yo(0)},500)}
 $('npro').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,l=ME.look,h=l%6,t=(l/6|0)%6,w=l>35?1:0;
  if(b.id==='npe'){edit=true;profDraw();return}if(b.id==='npok')return void profOk();
  if(b.id==='npsv'){const t=monLien();if(!ME.fc)return;try{await navigator.clipboard.writeText(t);tell('Lien copié. Colle-le dans tes notes et ne le donne à personne.')}catch(x){$('nprs').value=t;tell('Copie le lien affiché dans la case, et garde-le pour toi.')}return}
+ if(b.id==='npcl')return coller();
  if(b.id==='npgo'){const p=lireLien($('nprs').value);if(!p)return tell('Ce lien de sauvegarde n’est pas valable. Colle-le en entier.');return proposer(p)}
  if(b.id==='npdel'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Oui, tout effacer';$('npm').textContent='Ton prénom, tes amis, tes contacts et tes résultats en ligne seront supprimés de cet appareil. Tes amis devront te rajouter.';return}
   ME.fr.forEach(f=>send(f.fc,{k:'bye'}));if(N)leave();setTimeout(()=>{F.gone=true;try{localStorage.removeItem(NK)}catch(e){}location.replace(location.pathname)},1200);b.disabled=true;return}
@@ -196,7 +198,7 @@ const askSeat=id=>{const s=Z.seats.find(x=>x.id===id);if(!s||friendId(id))return
 const addBtn=s=>s.bot||s.id===ME.id||!ME.fc?'':friendId(s.id)?'<em>Ami</em>':ME.out.some(o=>o.id===s.id)?'<em>Demandé</em>':`<button data-af="${s.id}">Ajouter en ami</button>`;
 $('ndt').ontoggle=()=>friendsDraw();
 $('nam').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,i=b.id;if(d.ta||d.tr)return repondre(e);
- if(i==='nadd'){const c=okFc($('nami').value);if(!c)return noteA('Ce code ami n’est pas complet. Il fait 10 caractères, comme ABCDE-FGHJK.');$('nami').blur();if(!ME.name&&!useName())return;await social();$('nami').value='';askFriend(c)}
+ if(i==='nadd'){if(/#p-/.test($('nami').value)){$('ncode').value=$('nami').value;$('nami').value='';return $('njoin').click()}const c=okFc($('nami').value);if(!c)return noteA('Ce code ami n’est pas complet. Il fait 10 caractères, comme ABCDE-FGHJK.');$('nami').blur();if(!ME.name&&!useName())return;await social();$('nami').value='';askFriend(c)}
  else if(i==='nfs'){const t=`Ajoute-moi en ami pour nos jeux de société : ${/^https?:/.test(location.protocol)?location.origin+location.pathname:SITE}#ami-${ME.fc}`;if(navigator.share)try{await navigator.share({text:t})}catch(e){}else try{await navigator.clipboard.writeText(t);noteA('Lien copié. Colle-le dans un message.')}catch(e){noteA(t)}}
  else if(i==='nnot'){try{const p=await Notification.requestPermission();if(p==='granted')await navigator.serviceWorker.register('sw.js');noteA(p==='granted'?'C’est activé. Tu seras prévenu tant que le jeu reste ouvert en arrière-plan.':'Les notifications sont bloquées dans les réglages de ton navigateur.')}catch(e){noteA('Ce navigateur ne permet pas les notifications ici.')}friendsDraw()}
  else if(d.fi){if(!N)await room();F.sent[d.fi]=N.code;send(d.fi,{k:'inv',code:N.code,j:Z?.game||wantG},true);friendsDraw()}
@@ -220,7 +222,7 @@ async function shareIt(b){if(navigator.share)try{await navigator.share({title:'J
 const useName=()=>ME.name?(social(),true):profOk(true)||(profOk(),false);
 $('net').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=b.id,d=b.dataset;
  if(i==='nnew'){if(useName())room(wantG)}
- else if(i==='njoin'){const c=okCode($('ncode').value);if(!c){tell('Le code d’une partie fait 8 caractères, comme ABCD-EFGH.');return}if(useName())enter(c)}
+ else if(i==='njoin'){if(/#ami-/.test($('ncode').value)){$('nami').value=$('ncode').value;$('ncode').value='';return $('nadd').click()}const c=okCode($('ncode').value);if(!c){tell('Le code d’une partie fait 8 caractères, comme ABCD-EFGH.');return}if(useName())enter(c)}
  else if(i==='nleave'||i==='nleave2'){b.disabled=true;setTimeout(()=>b.disabled=false,1200);leave()}
  else if(i==='nstart')netDeal(true);else if(i==='nshare')shareIt(b);else if(i==='ncopy')copyLink(b);
  else if(d.wg){wantG=d.wg;netDraw()}
