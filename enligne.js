@@ -12,7 +12,7 @@ const SITE='https://kboucaul.github.io/Odin/',NK='entraineur-odin-net',AL='ABCDE
 let N=null,Z=null,ME={id:'',name:'',tel:[],fc:'',fr:[],no:[],out:[],done:[],hid:false,look:0,st:[0,0],fin:'',sg:{}};
 const netOK=!window.claude&&!/claude/.test(location.hostname)&&!!window.crypto?.subtle&&!!window.WebSocket;
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>AL[x%AL.length]).join('');
-const nice=c=>c.slice(0,4)+'-'+c.slice(4),okCode=s=>{const c=String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length===8?c:''};
+const nice=c=>c.slice(0,4)+'-'+c.slice(4),okCode=s=>{const l=String(s||'').match(/#p-([A-Za-z0-9]{8})/),c=(l?l[1]:String(s||'')).toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length===8?c:''};
 const clean=s=>String(s||'').replace(/[^\p{L}\p{N} '’.-]/gu,'').trim().slice(0,14)||'Joueur',cid=s=>String(s||'').replace(/[^A-Z0-9]/g,'').slice(0,12);
 const saveN=()=>{if(F.gone)return;try{localStorage.setItem(NK,JSON.stringify({...ME,code:N?.code||'',z:N?Z:null,log:N?.log,gid:N?.gid,at:Date.now()}))}catch(e){}};
 /* petit client MQTT 3.1.1 sur WebSocket */
@@ -85,7 +85,7 @@ function leave(quiet){if(!N)return;const me=N,k=mySeat();clearInterval(N.tk);cle
  if(!quiet&&Z&&k<0&&Z.wait.some(s=>s.id===N.id)){Z={...Z,wait:Z.wait.filter(s=>s.id!==N.id),v:Z.v+1,by:N.id};N.rl.forEach(push)}
  if(!quiet&&Z&&k>=0){const others=Z.seats.some((s,i)=>i!==k&&!s.bot);if(!others)N.rl.forEach(r=>r.pub([],true));else{const seats=Z.seats.map((s,i)=>i===k?{...s,bot:true}:s);Z={...Z,seats:Z.phase==='lobby'?Z.seats.filter((_,i)=>i!==k):seats,v:Z.v+1,by:N.id};N.rl.forEach(push)}}
  const rl=N.rl;setTimeout(()=>rl.forEach(r=>r.close()),quiet?0:900);if(quiet){N=null;Z=null;return}
- setTimeout(()=>{if(N===me){N=null;Z=null;$('nform').classList.remove('inv');$('nft').textContent='Joue avec tes amis';ME.code='';ME.z=null;Gs.net=null;if(ctx==='net')G=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}saveN();TN=null;document.title='Jeux de société';names();netShow();netDraw();if(tab==='hub')hubDraw()}},950)}
+ setTimeout(()=>{if(N===me){N=null;Z=null;ME.code='';ME.z=null;Gs.net=null;if(ctx==='net')G=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}saveN();TN=null;document.title='Jeux de société';names();netShow();netDraw();if(tab==='hub')hubDraw()}},950)}
 function names(){NAMES.splice(0,NAMES.length,...DEF);if(ctx==='net'&&Z?.g&&mySeat()>=0){const n=Z.seats.length,k=mySeat();for(let i=1;i<n;i++)NAMES[i]=Z.seats[(i+k)%n].name}}
 /* ---- écrans ---- */
 function netShow(){const od=ctx==='net'&&!!G,tb=ctx==='net'&&!!TN,play=od||tb;$('net').hidden=tab!=='net'||play;$('jeu').hidden=!(tab==='jeu'||tab==='exo'||od);$('exobar').hidden=tab!=='exo';$('table').hidden=!(tab==='cab'||tab==='pap'||tb);
@@ -95,7 +95,7 @@ function netStatus(){const up=N.rl.filter(r=>r.up).length,late=Date.now()-N.t0>9
 const say2=(l,t)=>`<fieldset class="nf"><legend>${l}</legend>${t}</fieldset>`,sg=(k,v,o)=>`<div class="seg">${o.map(([x,t])=>`<button data-o="${k}" data-v="${x}" aria-pressed="${x===v}">${t}</button>`).join('')}</div>`;
 function netDraw(){if(ctx==='net'&&(G||TN)){$('nbar').innerHTML=netBar();return}if(tab!=='net')return;setTimeout(friendsDraw);setTimeout(profDraw);$('nform').hidden=!!N;const k=mySeat(),lob=N&&(!Z||Z.phase==='lobby')&&!(Z&&Z.no.includes(N.id));$('nlob').hidden=!lob;$('nwait').hidden=!N||lob;
  if(!netOK){$('nfp').innerHTML=`Les parties en ligne marchent sur le site : <a href="${SITE}">${SITE.replace('https://','')}</a>`;for(const i of['nnew','njoin'])$(i).disabled=true;return}
- $('nres').hidden=!!N||!ME.code||!ME.z;if(!N){$('ngf').innerHTML=`<div class="gpick">${Object.entries(GM).map(([g,x])=>`<button data-wg="${g}" aria-pressed="${wantG===g}"><b>${x.nom}</b><small>${x.min} à ${x.max} joueurs</small></button>`).join('')}</div>`;$('nnew').textContent=`Créer une partie de ${GM[wantG].nom}`;if(ME.code)$('nres').textContent=`Reprendre la partie ${nice(ME.code)}`;return}if(!lob){$('nwt').textContent=Z?.no.includes(N.id)?'Tu as été retiré de cette table.':N.full?'Il n’y a plus de place à cette table.':'Tu entres à la prochaine manche, avec le score moyen de la table.';return}
+ $('nres').hidden=!!N||!ME.code||!ME.z;if(!N){$('ngf').innerHTML=`<div class="gpick">${Object.entries(GM).map(([g,x])=>`<button data-wg="${g}" aria-pressed="${wantG===g}"><b>${x.nom}</b><small>${x.min} à ${x.max} joueurs</small></button>`).join('')}</div>`;$('nnew').textContent=`Créer une partie ${wantG==='odin'?'d’Odin':'de '+GM[wantG].nom}`;if(ME.code)$('nres').textContent=`Reprendre la partie ${nice(ME.code)}`;return}if(!lob){$('nwt').textContent=Z?.no.includes(N.id)?'Tu as été retiré de cette table.':N.full?'Il n’y a plus de place à cette table.':'Tu entres à la prochaine manche, avec le score moyen de la table.';return}
  $('ncd').textContent=nice(N.code);$('nst').textContent=netStatus();const S0=Z?.seats||[],host=Z&&k>=0&&rank()===0;
  $('npl').innerHTML=S0.map((s,i)=>`<div class="pl">${avatar(s.l)}<span><b>${s.name}${i===k?' (toi)':''}</b><small>${s.bot?'Viking simulé':online(s.id)?'prêt':'hors ligne'}</small></span><span class="bt">${addBtn(s)}${host&&i!==k?`<button class="lnk" data-rm="${s.id}" aria-label="Retirer ${s.name}">Retirer</button>`:''}</span></div>`).join('')+(host&&S0.length<gm().max?'<div class="acts"><button id="nbot">Ajouter un Viking simulé</button></div>':'');
  const mn=gm().min,big=S0.length>gm().max;$('nstart').disabled=!host||S0.length<mn||big;$('nstart').textContent=!Z?'Commencer':host?(big?`${gm().max} joueurs maximum`:S0.length<mn?`Encore ${pl(mn-S0.length,'joueur')}`:`Commencer à ${S0.length}`):'En attente du lancement';
@@ -108,7 +108,7 @@ const netBar=()=>N?`<span class="cd">${nice(N.code)}<small>${N.rl.some(r=>r.up)?
    Chaque joueur a un code ami, qui donne l'adresse et la clé de sa boîte aux lettres sur les relais.
    On n'annonce sa présence qu'aux amis acceptés. Invitations et demandes restent dans la boîte si l'ami est absent. */
 const F={rl:[],seen:{},busy:{},ask:[],inv:[],info:[],sent:{},ids:[],slot:{},box:[],on:false};
-const okFc=s=>{const c=String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length===10?c:''},niceFc=c=>c.slice(0,5)+'-'+c.slice(5);
+const okFc=s=>{const l=String(s||'').match(/ami-([A-Za-z0-9]{10})/),c=(l?l[1]:String(s||'')).toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length===10?c:''},niceFc=c=>c.slice(0,5)+'-'+c.slice(5);
 const chans={};const chan=fc=>chans[fc]=chans[fc]||(async()=>({topic:'odin-kb/u/'+[...(await sha('boite:'+fc))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join(''),key:await crypto.subtle.importKey('raw',await sha('cle-ami:'+fc),'AES-GCM',false,['encrypt','decrypt'])}))();
 const friend=fc=>ME.fr.find(f=>f.fc===fc),friendId=id=>ME.fr.find(f=>f.id===id);
 const isOn=fc=>Date.now()-(F.seen[fc]||0)<80000;
@@ -116,7 +116,7 @@ async function send(fc,o,keep){if(!F.on)return;const c=await chan(fc),me=await c
 /* ce qui doit rester dans la boîte part sur chaque relais dès qu'il répond */
 const flush=r=>{r.sent=r.sent||new Set();if(r.up)for(const x of F.box)if(!r.sent.has(x)){r.sent.add(x);r.pub(x.p,true,x.to)}};
 const yo=r=>{if(!ME.hid&&!(document.hidden&&!canNotify()))ME.fr.forEach(f=>send(f.fc,{k:'yo',r:r?1:0,b:N&&Z?.g&&Z.phase!=='lobby'?1:0}))};
-async function social(){if(!netOK||!ME.name||F.on)return;F.on=true;setTimeout(profDraw);if(!ME.fc){ME.fc=rid(10);saveN()}const c=await chan(ME.fc);F.key=c.key;
+async function social(){if(!netOK||!ME.name||F.on)return;F.on=true;F.t0=Date.now();setTimeout(friendsDraw,9500);setTimeout(profDraw);if(!ME.fc){ME.fc=rid(10);saveN()}const c=await chan(ME.fc);F.key=c.key;
  F.rl=RELAIS.map(u=>relay(u,c.topic,gotF,(r,up)=>{if(up){flush(r);yo(1)}friendsDraw()},[c.topic+'/m',c.topic+'/k/+']));setInterval(()=>{yo(0);if(tab==='net'||tab==='hub')friendsDraw()},25000);for(const o of ME.out)if(o.fc)send(o.fc,{k:'req',n:o.q},true);friendsDraw()}
 /* une demande ou une invitation traitée est effacée de la boîte, sur tous les relais */
 function done(n){ME.done=[n,...ME.done.filter(x=>x!==n)].slice(0,60);const t=F.slot[n];if(t)F.rl.forEach(r=>r.pub([],true,t));F.ask=F.ask.filter(x=>x.n!==n);F.inv=F.inv.filter(x=>x.n!==n);saveN();toasts();friendsDraw()}
@@ -134,43 +134,69 @@ async function gotF(r,p,topic){if(p.length<20)return;let m;try{m=await unseal(F.
   else if(m.k==='inv'){m.code=okCode(m.code);m.j=(GM[m.j]||{nom:'un jeu'}).nom;if(!m.code||Date.now()-m.t>72e5||N?.code===m.code)return done(m.n);F.inv=F.inv.filter(x=>x.fc!==m.fc);F.inv.push(m);toasts();friendsDraw();notify(`${m.name} t’invite à jouer à ${m.j}`,'Appuie pour rejoindre la partie.','inv')}
   else if(m.k==='non')tell(`${m.name} ne peut pas jouer pour l’instant.`)}catch(e){}}
 /* bandeau en haut de l'écran, dans tous les onglets */
-function toasts(){const l=[...F.inv.map(m=>`<div class="who">${avatar(m.l)}<p><b>${m.name}</b> t’invite à jouer à ${m.j}.</p><button class="go" data-ti="${m.n}">Rejoindre</button><button data-tn="${m.n}">Pas maintenant</button></div>`),...F.ask.map(m=>`<div class="who">${avatar(m.l)}<p><b>${m.name}</b> veut t’ajouter en ami.</p><button class="go" data-ta="${m.n}">Accepter</button><button data-tr="${m.n}">Refuser</button></div>`),...F.info.map(x=>`<div><p>${x}</p></div>`)].slice(0,3);
+function toasts(){const l=[...F.inv.map(m=>`<div class="who">${avatar(m.l)}<p><b>${m.name}</b> t’invite à jouer à ${m.j}.</p><button class="go" data-ti="${m.n}">Rejoindre</button><button data-tn="${m.n}">Pas maintenant</button></div>`),...F.ask.map(m=>`<div class="who">${avatar(m.l)}<p><b>${m.name}</b> veut t’ajouter en ami.</p><button class="go" data-ta="${m.n}">Accepter</button><button data-tr="${m.n}">Refuser</button></div>`),...F.info.map(x=>`<div><p>${x}</p></div>`)];if(F.q)l.unshift(`<div><p>${F.q.txt}</p><button class="go" data-qo="1">${F.q.oui}</button><button data-qo="0">Annuler</button></div>`);l.splice(3);
  $('toasts').innerHTML=l.join('');$('hme').classList.toggle('new',F.inv.length+F.ask.length>0);try{if(F.inv.length&&!document.hidden)navigator.vibrate?.(120)}catch(e){}}
-$('toasts').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,q=F.ask.find(x=>x.n===(d.ta||d.tr)),v=F.inv.find(x=>x.n===(d.ti||d.tn));
+const repondre=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.qo){const q=F.q;F.q=null;toasts();if(d.qo==='1')q.f();return}const q=F.ask.find(x=>x.n===(d.ta||d.tr)),v=F.inv.find(x=>x.n===(d.ti||d.tn));
  if(d.ta&&q){befriend(q);send(q.fc,{k:'ok'},true);done(q.n);tell(`${q.name} et toi êtes maintenant amis.`)}else if(d.tr&&q)done(q.n);
  else if(d.tn&&v){send(v.fc,{k:'non'});done(v.n)}else if(d.ti&&v){done(v.n);show('net');if(N){leave();await new Promise(r=>setTimeout(r,1100))}enter(v.code)}};
+$('toasts').onclick=repondre;
 /* liste d'amis */
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<60?`vu il y a ${Math.max(1,m)} min`:m<1440?`vu il y a ${Math.round(m/60)} h`:`vu il y a ${pl(Math.round(m/1440),'jour')}`};
 function friendsDraw(){if(tab==='hub')hubDraw();if(!netOK||tab!=='net'||ctx==='net'&&(G||TN))return;const lob=N&&!$('nlob').hidden,slot=$(lob?'nsL':'nsF');if($('nam').parentNode!==slot)slot.append($('nam'));
  const fr=[...ME.fr].sort((a,b)=>isOn(b.fc)-isOn(a.fc)||a.n.localeCompare(b.n));
- $('nfl').innerHTML=(fr.length?fr.map(f=>{const on=isOn(f.fc),here=lob&&Z?.seats.some(s=>s.id===f.id&&!s.bot),s=F.sent[f.fc]===(N?.code||0);
-  return`<div class="pl fr"><span class="fa">${avatar(f.l)}<i class="dot ${on?'on':''}"></i></span><span><b>${f.n}</b><small>${here?'dans la partie':s&&!on?'hors ligne : ton invitation l’attend dans le jeu':on?(F.busy[f.fc]?'en partie':'en ligne'):ago(f.t)}</small></span><span class="bt">${here?'':s?(on?'<em>Invité</em>':`<button data-fp="${f.fc}">Prévenir</button>`):`<button data-fi="${f.fc}">Inviter</button>`}<button class="lnk" data-fx="${f.fc}">${F.sure===f.fc?'Sûr ?':'Retirer'}</button></span></div>`}).join(''):'<p>Pas encore d’amis. Envoie ton code, ou ajoute quelqu’un avec le sien.</p>')+ME.out.map(o=>`<div class="pl fr"><span></span><span><b>${o.n||niceFc(o.fc)}</b><small>demande envoyée, en attente de sa réponse</small></span><span class="bt"><button class="lnk" data-fo="${o.fc||o.id}">Annuler</button></span></div>`).join('');
- $('nfc').textContent=ME.fc?niceFc(ME.fc):'écris d’abord ton prénom';$('nfs').disabled=!ME.fc;$('nnot').hidden=!('Notification'in window)||!('serviceWorker'in navigator)||/iPhone|iPad|iPod/.test(navigator.userAgent)||Notification.permission!=='default'}
-let noteT;const noteA=x=>{$('namsg').textContent=x;clearTimeout(noteT);noteT=setTimeout(()=>$('namsg').textContent='',12000)};
-/* ---- profil ---- */
-let edit=false;
-function profDraw(){if(!netOK)return;const lob=N&&!$('nlob').hidden,slot=$(lob?'npL':'npF');if($('npro').parentNode!==slot)slot.append($('npro'));const open=edit||!ME.name;$('nped').hidden=!open;$('npx').hidden=!ME.name;
+ if(!F.vu){F.vu=1;if(!ME.fr.length)$('ndt').open=true}const up=F.rl.some(r=>r.up);$('nco').textContent=!ME.name?'':up?'Connecté.':Date.now()-(F.t0||Date.now())>9000?'Pas de connexion. Vérifie ton réseau : tes demandes partiront dès son retour.':'Connexion…';
+ $('nfl').innerHTML=F.ask.map(m=>`<div class="pl fr"><span class="fa">${avatar(m.l)}</span><span><b>${m.name}</b><small>veut être ton ami</small></span><span class="bt"><button class="go" data-ta="${m.n}">Accepter</button><button class="lnk" data-tr="${m.n}">Refuser</button></span></div>`).join('')+(fr.length?fr.map(f=>{const on=isOn(f.fc),here=lob&&Z?.seats.some(s=>s.id===f.id&&!s.bot),s=F.sent[f.fc]===(N?.code||0);
+  return`<div class="pl fr"><span class="fa">${avatar(f.l)}<i class="dot ${on?'on':''}"></i></span><span><b>${f.n}</b><small>${here?'dans la partie':s&&!on?'hors ligne : ton invitation l’attend dans le jeu':on?(F.busy[f.fc]?'en partie':'en ligne'):ago(f.t)}</small></span><span class="bt">${here?'':s?(on?'<em>Invité</em>':`<button data-fp="${f.fc}">Prévenir</button>`):`<button data-fi="${f.fc}">Inviter</button>`}<button class="lnk" data-fx="${f.fc}">${F.sure===f.fc?'Sûr ?':'Retirer'}</button></span></div>`}).join(''):ME.out.length||F.ask.length?'':'<p>Pas encore d’amis.</p>')+ME.out.map(o=>`<div class="pl fr"><span></span><span><b>${o.n||niceFc(o.fc)}</b><small>demande envoyée, en attente de sa réponse</small></span><span class="bt"><button class="lnk" data-fo="${o.fc||o.id}">Annuler</button></span></div>`).join('');
+ $('nfc').textContent=ME.fc?niceFc(ME.fc):'';$('nfs').disabled=!ME.fc;$('nnot').hidden=!('Notification'in window)||!('serviceWorker'in navigator)||/iPhone|iPad|iPod/.test(navigator.userAgent)||Notification.permission!=='default'}
+const noteA=x=>tell(x);
+/* ---- profil ----
+   Première visite : on crée d'abord son profil, puis on fait ce qui était demandé (rejoindre une partie, ajouter un ami). */
+let edit=false,suite=null,prive=false;
+const garde=()=>{try{localStorage.setItem('tablee-test','1');const ok=localStorage.getItem('tablee-test')==='1';localStorage.removeItem('tablee-test');return ok}catch(e){return false}};
+/* Safari en navigation privée refuse cet accès : le profil disparaîtra avec l'onglet */
+(async()=>{prive=!garde();if(!prive&&/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)&&navigator.storage?.getDirectory)try{await navigator.storage.getDirectory()}catch(e){prive=true}if(prive&&tab==='net')profDraw()})();
+function profDraw(){if(!netOK)return;const lob=N&&!$('nlob').hidden,slot=$(lob?'npL':'npF'),first=!ME.name;if($('npro').parentNode!==slot)slot.append($('npro'));const open=edit||first;$('nped').hidden=!open;$('nform').classList.toggle('first',first);
+ $('nft').textContent=first?(suite?.t==='p'?'On t’invite à jouer':suite?.t==='ami'?'On veut jouer avec toi':'Crée ton profil'):'Joue avec tes amis';
+ $('nfp').textContent=first?(suite?'Crée ton profil en quelques secondes, et c’est parti.':'Un prénom et un Viking, c’est tout. Pas d’adresse e-mail ni de mot de passe.'):'Crée une partie, envoie le lien, et chacun joue sur son téléphone.';
+ $('npok').textContent=first?(suite?.t==='p'?'Enregistrer et rejoindre':suite?.t==='ami'?'Enregistrer et ajouter mon ami':'Enregistrer mon profil'):'Enregistrer';$('npbt').textContent=first?'J’ai déjà un profil':'Sauvegarder ou récupérer mon profil';
+ $('npw').hidden=!prive;$('npw').textContent=prive?'Tu sembles être en navigation privée : ton profil sera effacé quand tu fermeras cet onglet. Ouvre plutôt le jeu dans un onglet normal.':'';
  $('npc').innerHTML=open?(edit||lob?'<h3>Mon profil</h3>':''):`${lob?'<h3>Mon profil</h3>':''}<div class="pl">${avatar(ME.look)}<span><b>${ME.name}</b><small>${ME.st[0]?`${pl(ME.st[0],'partie')} en ligne, ${pl(ME.st[1],'victoire')}`:'pas encore de partie en ligne'}</small></span><span class="bt"><button id="npe">Modifier</button></span></div>`;
- if(!open||!ME.name)return;const l=ME.look,sw=(k,a,v,t)=>`<div>${t}</div><div class="sw">${a.map((x,i)=>`<button data-${k}="${i}" style="--k:${x[0]}" aria-label="${t} ${x[1]}" aria-pressed="${i===v}"></button>`).join('')}</div>`;
+ if(!open)return;const l=ME.look,sw=(k,a,v,t)=>`<div>${t}</div><div class="sw">${a.map((x,i)=>`<button data-${k}="${i}" style="--k:${x[0]}" aria-label="${t} ${x[1]}" aria-pressed="${i===v}"></button>`).join('')}</div>`;
  $('npa').innerHTML=avatar(l);$('npsw').innerHTML=sw('ph',HAIR,l%6,'Cheveux')+sw('pt',TUN,(l/6|0)%6,'Tunique')+`<div class="seg">${[['0','Sans barbe'],['1','Avec barbe']].map(([v,t])=>`<button data-pb="${v}" aria-pressed="${(l>35)===(v==='1')}">${t}</button>`).join('')}</div>`;$('nhid').checked=!!ME.hid}
+/* enregistre le prénom écrit ; quiet : sans message, quand on quitte l'écran sans avoir appuyé sur le bouton */
+function profOk(quiet){const v=$('nname').value.trim(),neuf=!ME.name;if(!v){if(!quiet){$('npm').textContent='Écris d’abord ton prénom ou un pseudo.';$('nname').focus()}return false}
+ ME.name=clean(v);$('nname').value=ME.name;$('npm').textContent='';$('nname').blur();edit=false;profSave();social();try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
+ if(neuf||!quiet)tell(garde()?(neuf?`Bienvenue ${ME.name} ! Ton profil est enregistré.`:'Profil enregistré.'):'Ton navigateur bloque l’enregistrement : ton profil sera perdu en fermant la page.');
+ const s=suite;suite=null;netDraw();if(neuf&&!quiet)scrollTo(0,0);if(s?.t==='p')enter(s.c);else if(s?.t==='ami')askFriend(s.c);return true}
+const b64u=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),ub64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+const base=()=>/^https?:/.test(location.protocol)?location.origin+location.pathname:SITE;
+const monLien=()=>base()+'#moi-'+b64u(JSON.stringify({id:ME.id,name:ME.name,fc:ME.fc,look:ME.look,st:ME.st,sg:ME.sg,fr:ME.fr.map(f=>({fc:f.fc,n:f.n,id:f.id,l:f.l}))}));
+function lireLien(s){const m=String(s).match(/moi-([\w-]{20,})/);if(!m)return null;try{const d=lireProfil(JSON.parse(ub64(m[1])));return d.name&&d.fc?d:null}catch(e){return null}}
+function reprendre(d){if(N)leave(true);ME={...d,tel:ME.tel||[]};saveN();F.gone=true;try{sessionStorage.setItem('retour',ME.name);sessionStorage.setItem('ecran','net')}catch(e){}location.replace(location.pathname+location.search);setTimeout(()=>location.reload(),60)}
+function proposer(d){if(d.fc===ME.fc)return tell('Ce profil est déjà sur cet appareil.');F.q={txt:ME.name?`Remplacer ton profil <b>${ME.name}</b> par <b>${d.name}</b> ?`:`Récupérer le profil de <b>${d.name}</b> sur cet appareil ?`,oui:ME.name?'Remplacer':'Récupérer',f:()=>reprendre(d)};toasts()}
 /* nouveau prénom ou nouvelle tête : la table et les amis sont mis à jour */
 let pubT;function profSave(){saveN();profDraw();clearTimeout(pubT);pubT=setTimeout(()=>{const k=mySeat();if(N&&Z&&k>=0){const s=Z.seats[k];if(s.name!==ME.name||s.l!==ME.look)commit({seats:Z.seats.map((x,i)=>i===k?{...x,name:ME.name,l:ME.look}:x)})}yo(0)},500)}
-$('npro').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,l=ME.look,h=l%6,t=(l/6|0)%6,w=l>35?1:0;
- if(b.id==='npe'){edit=true;profDraw();return}if(b.id==='npok'){if(useName()){edit=false;profSave()}return}
+$('npro').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,l=ME.look,h=l%6,t=(l/6|0)%6,w=l>35?1:0;
+ if(b.id==='npe'){edit=true;profDraw();return}if(b.id==='npok')return void profOk();
+ if(b.id==='npsv'){const t=monLien();if(!ME.fc)return;try{await navigator.clipboard.writeText(t);tell('Lien copié. Colle-le dans tes notes et ne le donne à personne.')}catch(x){$('nprs').value=t;tell('Copie le lien affiché dans la case, et garde-le pour toi.')}return}
+ if(b.id==='npgo'){const p=lireLien($('nprs').value);if(!p)return tell('Ce lien de sauvegarde n’est pas valable. Colle-le en entier.');return proposer(p)}
  if(b.id==='npdel'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Oui, tout effacer';$('npm').textContent='Ton prénom, tes amis, tes contacts et tes résultats en ligne seront supprimés de cet appareil. Tes amis devront te rajouter.';return}
   ME.fr.forEach(f=>send(f.fc,{k:'bye'}));if(N)leave();setTimeout(()=>{F.gone=true;try{localStorage.removeItem(NK)}catch(e){}location.replace(location.pathname)},1200);b.disabled=true;return}
  if(d.ph!==undefined)ME.look=+d.ph+6*t+36*w;else if(d.pt!==undefined)ME.look=h+6*+d.pt+36*w;else if(d.pb!==undefined)ME.look=h+6*t+36*+d.pb;else return;const q=`[data-${d.ph!==undefined?'ph':d.pt!==undefined?'pt':'pb'}="${d.ph??d.pt??d.pb}"]`;profSave();$('npro').querySelector(q)?.focus()});
 $('nname').addEventListener('change',e=>{if(!ME.name||!e.target.value.trim())return;ME.name=clean(e.target.value);e.target.value=ME.name;profSave()});
+$('nname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();profOk()}});$('nname').addEventListener('input',()=>$('npm').textContent='');
+for(const[i,b]of[['nami','nadd'],['ncode','njoin'],['nprs','npgo']])$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();$(b).click()}});
 const askFriend=fc=>{if(fc===ME.fc)return noteA('C’est ton propre code. Demande le sien à ton ami.');if(friend(fc))return noteA(`${friend(fc).n} est déjà dans tes amis.`);const q=F.ask.find(x=>x.fc===fc);if(q){befriend(q);send(fc,{k:'ok'},true);return done(q.n)}
- ME.no=ME.no.filter(x=>x!==fc);if(!ME.out.some(o=>o.fc===fc))ME.out=[{fc,q:rid(8)},...ME.out].slice(0,20);saveN();send(fc,{k:'req',n:ME.out.find(o=>o.fc===fc).q},true);noteA('Demande envoyée. Ton ami la verra dès qu’il ouvrira le jeu.');friendsDraw()};
+ ME.no=ME.no.filter(x=>x!==fc);if(!ME.out.some(o=>o.fc===fc))ME.out=[{fc,q:rid(8)},...ME.out].slice(0,20);saveN();send(fc,{k:'req',n:ME.out.find(o=>o.fc===fc).q},true);friendsDraw();
+ const t=Date.now(),dit=()=>F.rl.some(r=>r.up)?noteA('Demande envoyée. Ton ami la verra dès qu’il ouvrira le jeu.'):Date.now()-t>5e3?noteA('Pas de connexion pour l’instant. Ta demande est gardée et partira toute seule.'):setTimeout(dit,300);dit()};
 let wantG='odin';
 const room=(g=wantG)=>{const c=rid(8);return enter(c,{v:1,k:0,no:[],by:ME.id,game:g,phase:'lobby',seats:[{id:ME.id,name:ME.name,bot:false,l:ME.look}],wait:[],goal:GM[g].def,aide:false,level:1})};
 /* demander en ami quelqu'un qui est à la même table */
 const askSeat=id=>{const s=Z.seats.find(x=>x.id===id);if(!s||friendId(id))return;if(!ME.out.some(o=>o.id===id))ME.out=[{id,n:s.name},...ME.out].slice(0,20);saveN();seal({t:'ami',to:id,id:N.id,fc:ME.fc,l:ME.look,name:ME.name,n:rid(8)}).then(p=>N.rl.forEach(r=>r.pub(p,false)));tell(`Demande d’ami envoyée à ${s.name}.`);netDraw();if(TN)tableDraw(TN);else if(G?.net&&G.phase!=='play')draw()};
 const addBtn=s=>s.bot||s.id===ME.id||!ME.fc?'':friendId(s.id)?'<em>Ami</em>':ME.out.some(o=>o.id===s.id)?'<em>Demandé</em>':`<button data-af="${s.id}">Ajouter en ami</button>`;
 $('ndt').ontoggle=()=>friendsDraw();
-$('nam').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,i=b.id;
- if(i==='nadd'){const c=okFc($('nami').value);if(!c){$('nami').focus();return noteA('Le code ami fait 10 caractères, comme ABCDE-FGHJK.')}if(!ME.name&&!useName())return;await social();$('nami').value='';askFriend(c)}
+$('nam').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,i=b.id;if(d.ta||d.tr)return repondre(e);
+ if(i==='nadd'){const c=okFc($('nami').value);if(!c)return noteA('Ce code ami n’est pas complet. Il fait 10 caractères, comme ABCDE-FGHJK.');$('nami').blur();if(!ME.name&&!useName())return;await social();$('nami').value='';askFriend(c)}
  else if(i==='nfs'){const t=`Ajoute-moi en ami pour nos jeux de société : ${/^https?:/.test(location.protocol)?location.origin+location.pathname:SITE}#ami-${ME.fc}`;if(navigator.share)try{await navigator.share({text:t})}catch(e){}else try{await navigator.clipboard.writeText(t);noteA('Lien copié. Colle-le dans un message.')}catch(e){noteA(t)}}
  else if(i==='nnot'){try{const p=await Notification.requestPermission();if(p==='granted')await navigator.serviceWorker.register('sw.js');noteA(p==='granted'?'C’est activé. Tu seras prévenu tant que le jeu reste ouvert en arrière-plan.':'Les notifications sont bloquées dans les réglages de ton navigateur.')}catch(e){noteA('Ce navigateur ne permet pas les notifications ici.')}friendsDraw()}
  else if(d.fi){if(!N)await room();F.sent[d.fi]=N.code;send(d.fi,{k:'inv',code:N.code,j:Z?.game||wantG},true);friendsDraw()}
@@ -180,7 +206,8 @@ $('nam').addEventListener('click',async e=>{const b=e.target.closest('button');i
 $('nhid').onchange=e=>{ME.hid=e.target.checked;saveN();if(ME.hid)ME.fr.forEach(f=>send(f.fc,{k:'bye'}));else yo(1)};
 const canNotify=()=>'Notification'in window&&Notification.permission==='granted';
 async function notify(t,body,tag){if(!document.hidden||!canNotify())return;try{(await navigator.serviceWorker.ready).showNotification(t,{body,tag,icon:'icon-192.png',badge:'icon-192.png'})}catch(e){}}
-function invitedFriend(){const c=okFc((location.hash.match(/^#ami-([A-Za-z0-9-]+)$/)||[])[1]);if(!c)return;show('net');netDraw();$('ndt').open=true;$('nami').value=niceFc(c);noteA(ME.name?'Appuie sur Ajouter pour envoyer ta demande d’ami.':'Écris ton prénom en haut, puis appuie sur Ajouter.');$('ndt').scrollIntoView({block:'center'});try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function invitedFriend(){const h=location.hash,c=/^#ami-/.test(h)?okFc(h):'',p=/^#moi-/.test(h)?lireLien(h):null;if(!/^#(ami|moi)-/.test(h))return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ show('net');if(p)proposer(p);else if(/^#moi-/.test(h))tell('Ce lien de sauvegarde n’est pas valable.');else if(!c)tell('Ce lien d’ami n’est pas valable.');else if(ME.name)social().then(()=>askFriend(c));else suite={t:'ami',c};netDraw()}
 /* inviter */
 const link=()=>(/^https?:/.test(location.protocol)?location.origin+location.pathname:SITE)+'#p-'+N.code;
 const invite=()=>`${ME.name} t’invite à jouer à ${gm().nom} ! Ouvre ce lien sur ton téléphone : ${link()}`;
@@ -190,10 +217,10 @@ function sendTo(t,w){const u=w==='sms'?`sms:${t}?&body=${encodeURIComponent(invi
 const keepTel=(t,n)=>{ME.tel=[{t,n:String(n||'').trim().slice(0,20)||ME.tel.find(x=>x.t===t)?.n||''},...ME.tel.filter(x=>x.t!==t)].slice(0,30);saveN()};
 async function copyLink(b){try{await navigator.clipboard.writeText(invite());const o=b.textContent;b.textContent='Lien copié';setTimeout(()=>b.textContent=o,1800)}catch(e){noteN(link())}}
 async function shareIt(b){if(navigator.share)try{await navigator.share({title:'Jeux de société',text:invite()})}catch(e){}else copyLink(b)}
-const useName=()=>{const n=$('nname').value.trim();if(!n){$('nname').focus();$('nfp').textContent='Écris d’abord ton prénom, pour que tes amis te reconnaissent.';return false}ME.name=clean(n);$('nname').value=ME.name;saveN();social();return true};
+const useName=()=>ME.name?(social(),true):profOk(true)||(profOk(),false);
 $('net').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=b.id,d=b.dataset;
  if(i==='nnew'){if(useName())room(wantG)}
- else if(i==='njoin'){const c=okCode($('ncode').value);if(!c){$('ncode').focus();$('nfp').textContent='Le code fait 8 caractères, comme ABCD-EFGH.';return}if(useName())enter(c)}
+ else if(i==='njoin'){const c=okCode($('ncode').value);if(!c){tell('Le code d’une partie fait 8 caractères, comme ABCD-EFGH.');return}if(useName())enter(c)}
  else if(i==='nleave'||i==='nleave2'){b.disabled=true;setTimeout(()=>b.disabled=false,1200);leave()}
  else if(i==='nstart')netDeal(true);else if(i==='nshare')shareIt(b);else if(i==='ncopy')copyLink(b);
  else if(d.wg){wantG=d.wg;netDraw()}
@@ -208,9 +235,10 @@ $('net').addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(d.c){const t=ME.tel[+d.c];if(d.w==='x'){ME.tel.splice(+d.c,1);saveN();netDraw()}else sendTo(t.t,d.w)}});
 const hashCode=()=>okCode((location.hash.match(/^#p-([A-Za-z0-9-]+)$/)||[])[1]);
 function invited(){const c=hashCode();if(!c||N?.code===c)return;show('net');if(!netOK)return netDraw();$('ncode').value=nice(c);
- if(ME.name){enter(c,ME.code===c?ME.z:null)}else{$('nft').textContent='On t’invite à jouer';$('nfp').textContent='Écris ton prénom, puis appuie sur Rejoindre.';$('nform').classList.add('inv');$('njoin').className='go'}}
-function netBoot(){try{const d=JSON.parse(localStorage.getItem(NK)||'{}');ME={id:cid(d.id)||rid(10),name:d.name||'',tel:Array.isArray(d.tel)?d.tel:[],code:d.at>Date.now()-864e5?d.code||'':'',z:null,log:d.log,gid:d.gid,fc:okFc(d.fc),fr:(Array.isArray(d.fr)?d.fr:[]).map(f=>({fc:okFc(f.fc),n:clean(f.n),id:cid(f.id),t:+f.t||0,l:lk(f.l)})).filter(f=>f.fc),no:Array.isArray(d.no)?d.no:[],out:(Array.isArray(d.out)?d.out:[]).map(o=>({fc:okFc(o.fc),id:cid(o.id),n:o.n?clean(o.n):'',q:cid(o.q)||rid(8)})),done:Array.isArray(d.done)?d.done:[],hid:!!d.hid,look:d.look===undefined?Math.random()*72|0:lk(d.look),st:[d.st?.[0]|0,d.st?.[1]|0],fin:cid(d.fin),sg:Object.fromEntries(Object.keys(GM).map(g=>[g,[d.sg?.[g]?.[0]|0,d.sg?.[g]?.[1]|0]]))};if(d.z&&ME.code)ME.z=tidy(d.z)}catch(e){ME={id:ME.id||rid(10),name:ME.name||'',tel:[],fc:ME.fc||'',fr:ME.fr||[],no:[],out:[],done:[],hid:false,look:Math.random()*72|0,st:[0,0],fin:'',sg:{}}}
+ if(ME.name)enter(c,ME.code===c?ME.z:null);else{suite={t:'p',c};netDraw()}}
+const lireProfil=d=>({id:cid(d.id)||rid(10),name:d.name?clean(d.name):'',tel:Array.isArray(d.tel)?d.tel:[],code:d.at>Date.now()-864e5?d.code||'':'',z:null,log:d.log,gid:d.gid,fc:okFc(d.fc),fr:(Array.isArray(d.fr)?d.fr:[]).map(f=>({fc:okFc(f.fc),n:clean(f.n),id:cid(f.id),t:+f.t||0,l:lk(f.l)})).filter(f=>f.fc),no:Array.isArray(d.no)?d.no:[],out:(Array.isArray(d.out)?d.out:[]).map(o=>({fc:okFc(o.fc),id:cid(o.id),n:o.n?clean(o.n):'',q:cid(o.q)||rid(8)})),done:Array.isArray(d.done)?d.done:[],hid:!!d.hid,look:d.look===undefined?Math.random()*72|0:lk(d.look),st:[d.st?.[0]|0,d.st?.[1]|0],fin:cid(d.fin),sg:Object.fromEntries(Object.keys(GM).map(g=>[g,[d.sg?.[g]?.[0]|0,d.sg?.[g]?.[1]|0]]))});
+function netBoot(){let d={};try{d=JSON.parse(localStorage.getItem(NK)||'{}')||{}}catch(e){}try{ME=lireProfil(d)}catch(e){ME=lireProfil({id:cid(d.id),name:clean(d.name||''),fc:d.fc})}try{if(d.z&&ME.code)ME.z=tidy(d.z)}catch(e){}
  $('nname').value=ME.name;if(tab==='net')netDraw();$('npick').hidden=!('contacts'in navigator&&'ContactsManager'in window);if(!navigator.share){$('nshare').hidden=true;$('nshn').hidden=true}
  addEventListener('hashchange',()=>{invited();invitedFriend()});document.addEventListener('visibilitychange',()=>{if(!N)return;if(document.hidden)hi();else{N.rl.forEach(r=>r.kick());hi();if(ctx==='net')netDraw()}});addEventListener('online',()=>[...(N?.rl||[]),...F.rl].forEach(r=>r.kick()));document.addEventListener('visibilitychange',()=>{if(!F.on)return;if(document.hidden){if(!canNotify())ME.fr.forEach(f=>send(f.fc,{k:'bye'}))}else{F.rl.forEach(r=>r.kick());yo(1);friendsDraw()}});
- if(canNotify()&&'serviceWorker'in navigator&&netOK)navigator.serviceWorker.register('sw.js').catch(()=>{});social();invited();invitedFriend()}
+ if(canNotify()&&'serviceWorker'in navigator&&netOK)navigator.serviceWorker.register('sw.js').catch(()=>{});social();invited();invitedFriend();try{const n=sessionStorage.getItem('retour');if(n&&ME.name){sessionStorage.removeItem('retour');tell(`Content de te revoir, ${ME.name} !`)}}catch(e){}}
 

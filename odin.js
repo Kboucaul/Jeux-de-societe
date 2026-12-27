@@ -244,7 +244,7 @@ $('use').onclick=()=>{if(tcfg)return tcfgUse();$('dlg').close();show('jeu');if(G
 const GT={jeu:'odin',exo:'odin',main:'odin',regles:'odin',cab:'cabanga',cabr:'cabanga',pap:'papayoo',papr:'papayoo'};
 function show(t){const c=t==='exo'||t==='net'?t:'jeu';if(c!==ctx){Gs[ctx]=G;G=Gs[c];ctx=c;run++;U=null;busy=false;A=null;names();if(N)hi()}tab=t;for(const x of['main','regles','hub','cabr','papr'])$(x).hidden=x!==t;netShow();
  for(const[x,g]of Object.entries(GT)){const b=$('t-'+x);b.hidden=g!==GT[t];b.setAttribute('aria-selected',x===t)}try{sessionStorage.setItem('ecran',t)}catch(e){}save()}
-function go(x){const was=tab;show(x);scrollTo(0,0);if(x==='hub')return hubDraw();if(x==='cab'||x==='pap')return soloOpen(GT[x]);if(x===was)return;if(x==='exo'){if(G)flow();else newExo('engage')}else if(x==='jeu'){if(G)flow();else newGame()}else if(x==='net'){if(TN)tableOpen(TN);else if(G)flow();else netDraw()}}
+function go(x){const was=tab;if(was==='net'&&x!=='net'&&(!ME.name||edit)&&$('nname').value.trim())profOk(true);show(x);scrollTo(0,0);if(x==='hub')return hubDraw();if(x==='cab'||x==='pap')return soloOpen(GT[x]);if(x===was)return;if(x==='exo'){if(G)flow();else newExo('engage')}else if(x==='jeu'){if(G)flow();else newGame()}else if(x==='net'){if(TN)tableOpen(TN);else if(G)flow();else netDraw()}}
 for(const x of Object.keys(GT))$('t-'+x).onclick=()=>go(x);$('home').onclick=()=>go('hub');
 /* ---- exercices : une position tirée au sort, un coup, une note ---- */
 const EX={engage:['Mon engage','Tu ouvres la manche avec 9 cartes. Laquelle poses-tu ?'],coup:['Meilleur coup','']};
