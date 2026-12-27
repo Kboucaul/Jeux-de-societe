@@ -39,7 +39,7 @@ async function cSync(premier){if(!cLie()||cPris)return;cPris=true;cEtat();try{co
 const cEtatT=()=>cConf?'Deux profils différents : choisis lequel garder':cPris?'Synchronisation…':CPT.err==='reseau'?'Hors ligne : envoi dès le retour du réseau':CPT.err?'Sauvegarde impossible pour le moment':CPT.sale?'Envoi dans un instant':CPT.der?`Sauvegardé ${new Date(CPT.der).toDateString()===new Date().toDateString()?'à '+new Date(CPT.der).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'le '+new Date(CPT.der).toLocaleDateString('fr-FR')}`:'Pas encore sauvegardé';
 const cEtat=()=>document.querySelectorAll('.cetat').forEach(e=>e.textContent=cEtatT());
 /* ---- bloc dans le profil ---- */
-function cDraw(){const b=$('ncp');if(!b)return;b.hidden=!cVu();if(b.hidden)return;
+function cDraw(){mLigne();if(mOK()&&MS.liste===null)mListe();if(tab==='msg'&&MS.vue==='liste')mDraw();const b=$('ncp');if(!b)return;b.hidden=!cVu();if(b.hidden)return;
  b.innerHTML=CPT.uid?`<p><b>Sauvegardé en ligne</b><small class="cetat">${cEtatT()}</small></p><button data-cp="${cConf?'choix':'compte'}">${cConf?'Choisir':'Gérer'}</button>`:!ME.name?`<p><b>Déjà un compte ?</b><small>Retrouve ton profil et tes amis.</small></p><button data-cp="in">Connexion</button>`:CPT.perdu?`<p><b>Tu as été déconnecté</b><small>Reconnecte-toi pour reprendre la sauvegarde.</small></p><button data-cp="in">Connexion</button>`:'<p><b>Garde ton profil</b><small>Il n’est que sur cet appareil.</small></p><button data-cp="up">Sauvegarder</button>'}
 /* ---- fenêtre du compte ---- */
 let cM='up';const cBtn=(id,t,c='')=>`<button type="button" class="${c}" data-ca="${id}">${t}</button>`,cChamp=(id,l,t,a,x='')=>`<label class="fld">${l}<input id="${id}" type="${t}" autocomplete="${a}" ${x}></label>`;

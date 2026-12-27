@@ -1,6 +1,6 @@
 /* ==== accueil ==== */
 const SOLO={odin:'jeu',cabanga:'cab',papayoo:'pap'},RULE={odin:'regles',cabanga:'cabr',papayoo:'papr'};
-function hubDraw(){if(tab!=='hub')return;$('hme').innerHTML=`${avatar(ME.look)}<span>${ME.name||'Mon profil'}</span>`;
+function hubDraw(){if(tab!=='hub')return;mLigne();$('hme').innerHTML=`${avatar(ME.look)}<span>${ME.name||'Mon profil'}</span>`;
  for(const g of Object.keys(GM)){const s=g==='odin'?S:ST[g]||{},on=ME.sg?.[g]||[0,0];let w=on[1],n=on[0];for(const k of[0,1,2])if(s[k]){w+=s[k][0]||0;n+=s[k][1]||0}const c=$('ch-'+g);c.hidden=!n;c.textContent=`${pl(w,'victoire')} sur ${n}`;
   const z=g==='odin'?(ctx==='jeu'?G:Gs.jeu):TS[g]?.g,run=z&&z.phase!=='fin'&&(z.out.length>0||(z.round||z.hand||1)>1);$('so-'+g).textContent=run?'Continuer':'Solo'}
  const on=ME.fr.filter(f=>isOn(f.fc)),res=N&&Z?`<div class="ban"><p><b>${gm().nom} en ligne</b><small>${Z.phase==='lobby'?'Dans le salon':'Partie en cours'} : ${lst(Z.seats.map(s=>s.id===N.id?'toi':s.name))}</small></p><button class="go" data-hb="net">Reprendre</button></div>`:!N&&ME.code&&ME.z?`<div class="ban"><p><b>${(GM[ME.z.game]||GM.odin).nom} en ligne</b><small>Tu avais quitté la partie ${nice(ME.code)}.</small></p><button class="go" data-hb="res">Reprendre</button></div>`:'';
@@ -17,5 +17,5 @@ for(const b of document.querySelectorAll('[data-son]'))b.onclick=()=>setSon(!SON
 function sansAide(){try{if(localStorage.getItem('tablee-sans-aide'))return;localStorage.setItem('tablee-sans-aide','1');cfg.coach='sans';if(G?.cfg&&!G.exo){if(G.phase==='crit')redo();G.cfg.coach='sans';G.verd=null}for(const t of Object.values(TS))t.cfg.coach='sans';saveT()}catch(e){}}
 const boot=d=>{let scr='hub';try{scr=sessionStorage.getItem('ecran')||'hub'}catch(e){}try{if(!d||!d.G&&!d.S)d=JSON.parse(localStorage.getItem(LS))}catch(e){d=null}
  loadT();if(d){cfg=d.cfg||cfg;G=d.G||null;Gs.exo=d.X||null;S=d.S||{};sort=d.sort||'fam';Object.assign(R,d.R||{})}sansAide();drawR();if(G&&G.phase==='pick')G.phase='play';if(!(scr in GT)&&scr!=='net')scr='hub';if(scr==='exo'&&!Gs.exo)scr='jeu';
- tab='hub';go(scr);netBoot();cInit();if(tab==='hub')hubDraw()};
+ tab='hub';go(scr);netBoot();cInit();mInit();aidePoint();if(tab==='hub')hubDraw()};
 const hot=window.claude?.hot;hot?.snapshot?.(state);hot?.ready?hot.ready(boot):boot(hot?.data);
