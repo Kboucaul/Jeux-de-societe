@@ -1,7 +1,8 @@
 /* ==== aide, nouveautés et boîte à idées ==== */
 /* Une ligne par version, la plus récente d'abord. Affichée dans Aide > Nouveautés ; le README reprend la même liste (outils/readme.py). */
 const VERSIONS=[
-['2.8','28 décembre 2026','Les messages sont ouverts',['Discute avec un ami, ou crée un groupe et donne-lui un nom.','Tu peux supprimer tes messages et signaler ceux qui posent problème.','Il faut un compte en ligne et être amis tous les deux.']],
+['2.9','28 décembre 2026','Des messages pour tous tes amis',['Écris à un ami hors ligne ou qui n’a pas encore de compte : ton message l’attend.','Les messages s’ouvrent depuis une icône en haut de l’accueil.']],
+['2.8','28 décembre 2026','Les messages sont ouverts',['Discute avec un ami, ou crée un groupe et donne-lui un nom.','Tu peux supprimer tes messages et signaler ceux qui posent problème.','Il faut un compte pour écrire et pour lire.']],
 ['2.7','27 décembre 2026','Aide et boîte à idées',['Un bouton Aide avec les questions courantes et les nouveautés.','Un formulaire pour nous envoyer une idée ou signaler un problème.','La mention « sans aide » ne s’affiche plus quand les aides sont coupées.','La messagerie entre amis et les groupes sont prêts.']],
 ['2.6','27 décembre 2026','Des Vikings à ton image',['Visage, cheveux, barbe, casque, tenue et détails à choisir sur ton propre personnage.','Un bouton « Au hasard » et des adversaires qui ont chacun leur tête.']],
 ['2.5','27 décembre 2026','Profil sauvegardé en ligne',['Un compte avec e-mail et mot de passe pour retrouver ton profil sur tous tes appareils.','Prénom, Viking, amis et résultats s’enregistrent tout seuls.']],
@@ -20,7 +21,7 @@ const FAQ=[
 ['Être aidé pendant la partie','Dans les réglages d’une partie en solo, choisis « Aide avant » pour voir le meilleur coup avant de jouer, ou « Critique après » pour le faire juger ensuite. Dans Odin, l’aide ajoute un bilan en fin de manche.'],
 ['Jouer en ligne avec des amis','Touche En ligne sur l’affiche d’un jeu, puis « Créer une partie ». Envoie le lien, ou touche Inviter à côté d’un ami de ta liste. Chacun joue sur son téléphone. Des Vikings peuvent compléter la table.'],
 ['Ajouter un ami','Dans En ligne, ouvre « Ajouter un ami » et envoie ton lien. Quand il l’ouvre, tu reçois sa demande : il te reste à l’accepter.'],
-['Discuter avec mes amis','Sur l’accueil, touche Messages, puis « Nouvelle conversation ». Choisis un ami, ou plusieurs pour créer un groupe. Chacun doit avoir un compte en ligne et t’avoir dans sa liste d’amis. Touche un message pour le supprimer ou le signaler.'],
+['Discuter avec mes amis','Touche la bulle en haut de l’accueil, puis « Nouvelle conversation ». Choisis un ami, ou plusieurs pour créer un groupe. S’il est hors ligne, il lira ton message en ouvrant le jeu. S’il n’a pas de compte, le message l’attend jusqu’à ce qu’il en crée un. Touche un message pour le supprimer ou le signaler.'],
 ['Garder mon profil','Sur ton profil, touche Sauvegarder et crée un compte. Avec le même e-mail, tu retrouves ton prénom, ton Viking, tes amis et tes résultats sur un autre appareil.'],
 ['Installer le jeu sur mon téléphone','Ouvre le jeu dans Safari ou Chrome et touche Installer, en haut de l’accueil. Sur iPhone, il reste trois gestes à faire, que le jeu te montre.'],
 ['Quelque chose ne marche pas','Ferme complètement le jeu et rouvre-le : il prendra la dernière version. En ligne, vérifie ton réseau et regarde si « Connecté » s’affiche au-dessus de tes amis. Si ça continue, écris-nous.'],

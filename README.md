@@ -56,12 +56,20 @@ Outil non officiel, d'après les règles publiées. Odin (Helvetiq), Cabanga (Am
 - `aide.js` : bouton Aide, nouveautés et formulaire. Pour une nouvelle version, ajouter une ligne en tête de `VERSIONS`, puis lancer `python3 outils/readme.py`.
 - `messages.js` : conversations à deux et groupes. Verrouillée tant que l'option `messagerie` de la table `jeux_options` est fausse.
 - `supabase/2-messagerie-et-retours.sql` : tables et fonctions de la base, à passer après `installation.sql`.
+- `supabase/3-messages-en-attente.sql` : écrire à un ami sans compte. Le message l’attend et lui est remis quand il en crée un.
 - `supabase/functions/jeux-retour` : range chaque message du formulaire dans `jeux_retours` et prévient l'admin par e-mail. Secrets : `RESEND_API_KEY` et `JEUX_ADMIN_EMAIL`.
 
 ## Versions
 
 <!-- versions -->
-**Version actuelle : 2.8** (28 décembre 2026)
+**Version actuelle : 2.9** (28 décembre 2026)
+
+### 2.9 : Des messages pour tous tes amis
+
+_28 décembre 2026_
+
+- Écris à un ami hors ligne ou qui n’a pas encore de compte : ton message l’attend.
+- Les messages s’ouvrent depuis une icône en haut de l’accueil.
 
 ### 2.8 : Les messages sont ouverts
 
@@ -69,7 +77,7 @@ _28 décembre 2026_
 
 - Discute avec un ami, ou crée un groupe et donne-lui un nom.
 - Tu peux supprimer tes messages et signaler ceux qui posent problème.
-- Il faut un compte en ligne et être amis tous les deux.
+- Il faut un compte pour écrire et pour lire.
 
 ### 2.7 : Aide et boîte à idées
 
