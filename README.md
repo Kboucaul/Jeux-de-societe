@@ -61,7 +61,15 @@ Outil non officiel, d'après les règles publiées. Odin (Helvetiq), Cabanga (Am
 ## Versions
 
 <!-- versions -->
-**Version actuelle : 2.7** (27 décembre 2026)
+**Version actuelle : 2.8** (28 décembre 2026)
+
+### 2.8 : Les messages sont ouverts
+
+_28 décembre 2026_
+
+- Discute avec un ami, ou crée un groupe et donne-lui un nom.
+- Tu peux supprimer tes messages et signaler ceux qui posent problème.
+- Il faut un compte en ligne et être amis tous les deux.
 
 ### 2.7 : Aide et boîte à idées
 
@@ -70,7 +78,7 @@ _27 décembre 2026_
 - Un bouton Aide avec les questions courantes et les nouveautés.
 - Un formulaire pour nous envoyer une idée ou signaler un problème.
 - La mention « sans aide » ne s’affiche plus quand les aides sont coupées.
-- La messagerie entre amis et les groupes sont prêts. Ils ouvriront bientôt.
+- La messagerie entre amis et les groupes sont prêts.
 
 ### 2.6 : Des Vikings à ton image
 
