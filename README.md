@@ -53,7 +53,7 @@ Outil non officiel, d'après les règles publiées. Odin (Helvetiq), Cabanga (Am
 
 ## Jeux à venir
 
-`avenir.js` : affiches verrouillées de la belote et du tarot, et leurs réglages (gardés sur l'appareil, clé `tablee-avenir`). `python3 outils/affiches.py`, lancé à la racine, redessine les deux affiches dans `index.html`.
+`avenir.js` : pages de règles de la belote et du tarot, dont les affiches sont verrouillées. Le tarot suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). Les réglages viendront avec les jeux. `python3 outils/affiches.py`, lancé à la racine, redessine les deux affiches dans `index.html`.
 
 ## Aide, idées et messagerie
 
@@ -66,7 +66,15 @@ Outil non officiel, d'après les règles publiées. Odin (Helvetiq), Cabanga (Am
 ## Versions
 
 <!-- versions -->
-**Version actuelle : 2.10** (28 décembre 2026)
+**Version actuelle : 2.11** (28 décembre 2026)
+
+### 2.11 : Les vraies règles du tarot
+
+_28 décembre 2026_
+
+- Le bouton Règles du tarot explique le règlement officiel, à trois, quatre ou cinq joueurs.
+- La belote a aussi ses règles.
+- Les réglages de ces deux jeux s’ouvriront en même temps qu’eux.
 
 ### 2.10 : Belote et tarot à venir
 

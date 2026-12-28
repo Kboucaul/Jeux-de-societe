@@ -1,5 +1,5 @@
 /* ==== accueil ==== */
-const SOLO={odin:'jeu',cabanga:'cab',papayoo:'pap'},RULE={odin:'regles',cabanga:'cabr',papayoo:'papr'};
+const SOLO={odin:'jeu',cabanga:'cab',papayoo:'pap'},RULE={odin:'regles',cabanga:'cabr',papayoo:'papr',belote:'belr',tarot:'tarr'};
 function hubDraw(){if(tab!=='hub')return;mLigne();$('hme').innerHTML=`${avatar(ME.look)}<span>${ME.name||'Mon profil'}</span>`;
  for(const g of Object.keys(GM)){const s=g==='odin'?S:ST[g]||{},on=ME.sg?.[g]||[0,0];let w=on[1],n=on[0];for(const k of[0,1,2])if(s[k]){w+=s[k][0]||0;n+=s[k][1]||0}const c=$('ch-'+g);c.hidden=!n;c.textContent=`${pl(w,'victoire')} sur ${n}`;
   const z=g==='odin'?(ctx==='jeu'?G:Gs.jeu):TS[g]?.g,run=z&&z.phase!=='fin'&&(z.out.length>0||(z.round||z.hand||1)>1);$('so-'+g).textContent=run?'Continuer':'Solo'}
