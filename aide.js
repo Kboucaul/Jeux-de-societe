@@ -1,6 +1,7 @@
 /* ==== aide, nouveautés et boîte à idées ==== */
 /* Une ligne par version, la plus récente d'abord. Affichée dans Aide > Nouveautés ; le README reprend la même liste (outils/readme.py). */
 const VERSIONS=[
+['2.12','28 décembre 2026','Une nouvelle affiche pour le tarot',['Une main de cartes avec l’Excuse au centre remplace le soleil et les étoiles.']],
 ['2.11','28 décembre 2026','Les vraies règles du tarot',['Le bouton Règles du tarot explique le règlement officiel, à trois, quatre ou cinq joueurs.','La belote a aussi ses règles.','Les réglages de ces deux jeux s’ouvriront en même temps qu’eux.']],
 ['2.10','28 décembre 2026','Belote et tarot à venir',['Deux nouvelles affiches sur l’accueil. Les jeux ouvriront plus tard.','Choisis déjà tes règles : belote et rebelote, annonces, poignées, petit au bout.','Les messages sont maintenant à côté de ton personnage.']],
 ['2.9','28 décembre 2026','Des messages pour tous tes amis',['Écris à un ami hors ligne ou qui n’a pas encore de compte : ton message l’attend.','Les messages s’ouvrent depuis une icône en haut de l’accueil.']],

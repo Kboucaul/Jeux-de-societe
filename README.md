@@ -66,7 +66,13 @@ Outil non officiel, d'après les règles publiées. Odin (Helvetiq), Cabanga (Am
 ## Versions
 
 <!-- versions -->
-**Version actuelle : 2.11** (28 décembre 2026)
+**Version actuelle : 2.12** (28 décembre 2026)
+
+### 2.12 : Une nouvelle affiche pour le tarot
+
+_28 décembre 2026_
+
+- Une main de cartes avec l’Excuse au centre remplace le soleil et les étoiles.
 
 ### 2.11 : Les vraies règles du tarot
 
