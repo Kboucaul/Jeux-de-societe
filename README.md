@@ -1,6 +1,6 @@
 # Jeux de société
 
-Trois jeux de cartes en français : Odin, Cabanga et Papayoo. On joue seul contre des adversaires simulés, avec un coach et trois niveaux, ou en ligne entre amis.
+Cinq jeux de cartes en français : Odin, Cabanga, Papayoo, belote et tarot. On joue seul contre des adversaires simulés, avec un coach et trois niveaux, ou en ligne entre amis.
 
 Jouer : https://kboucaul.github.io/Jeux-de-societe/
 
@@ -51,9 +51,12 @@ Outil non officiel, d'après les règles publiées. Odin (Helvetiq), Cabanga (Am
 
 `compte.js` : compte par e-mail et mot de passe sur Supabase, dans le même projet que le Cahier du CAP Électricien (un seul compte pour les deux). Le profil de jeu a sa propre table, `jeux_profils`, créée par `supabase/installation.sql`. La clé présente dans `compte.js` est la clé publique : la sécurité vient des règles de la table, chacun ne voit que sa ligne. Les contacts téléphoniques ne sont jamais envoyés.
 
-## Jeux à venir
+## Belote et tarot
 
-`avenir.js` : pages de règles de la belote et du tarot, dont les affiches sont verrouillées. Le tarot suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf). Les réglages viendront avec les jeux. `python3 outils/affiches.py`, lancé à la racine, redessine les deux affiches dans `index.html`.
+- `belote.js` et `tarot.js` : règles, comptage et adversaires. Le tarot suit le [règlement officiel de la Fédération Française de Tarot](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf).
+- `plis.js` : simulation rapide commune aux deux jeux, utilisée par les adversaires et le coach.
+- `tapis.js` : l'interface et les options à cocher. `regles.js` : les pages de règles et les icônes.
+- `node outils/essais-regles.mjs` vérifie des points précis des règles. `python3 outils/affiches.py`, lancé à la racine, redessine les deux affiches.
 
 ## Aide, idées et messagerie
 
@@ -66,7 +69,15 @@ Outil non officiel, d'après les règles publiées. Odin (Helvetiq), Cabanga (Am
 ## Versions
 
 <!-- versions -->
-**Version actuelle : 2.12** (28 décembre 2026)
+**Version actuelle : 3.0** (28 décembre 2026)
+
+### 3.0 : La belote et le tarot sont ouverts
+
+_28 décembre 2026_
+
+- Joue à la belote et au tarot, seul contre des Vikings ou en ligne avec tes amis.
+- Coche tes règles : belote et rebelote, annonces, capot, coinchée, poignées, petit au bout, chelem.
+- Dans tous les jeux, choisis le niveau de chaque adversaire et vois le niveau moyen de la table.
 
 ### 2.12 : Une nouvelle affiche pour le tarot
 

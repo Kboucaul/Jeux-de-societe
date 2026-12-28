@@ -1,6 +1,7 @@
 /* ==== aide, nouveautés et boîte à idées ==== */
 /* Une ligne par version, la plus récente d'abord. Affichée dans Aide > Nouveautés ; le README reprend la même liste (outils/readme.py). */
 const VERSIONS=[
+['3.0','28 décembre 2026','La belote et le tarot sont ouverts',['Joue à la belote et au tarot, seul contre des Vikings ou en ligne avec tes amis.','Coche tes règles : belote et rebelote, annonces, capot, coinchée, poignées, petit au bout, chelem.','Dans tous les jeux, choisis le niveau de chaque adversaire et vois le niveau moyen de la table.']],
 ['2.12','28 décembre 2026','Une nouvelle affiche pour le tarot',['Une main de cartes avec l’Excuse au centre remplace le soleil et les étoiles.']],
 ['2.11','28 décembre 2026','Les vraies règles du tarot',['Le bouton Règles du tarot explique le règlement officiel, à trois, quatre ou cinq joueurs.','La belote a aussi ses règles.','Les réglages de ces deux jeux s’ouvriront en même temps qu’eux.']],
 ['2.10','28 décembre 2026','Belote et tarot à venir',['Deux nouvelles affiches sur l’accueil. Les jeux ouvriront plus tard.','Choisis déjà tes règles : belote et rebelote, annonces, poignées, petit au bout.','Les messages sont maintenant à côté de ton personnage.']],
@@ -20,7 +21,8 @@ const VERSIONS=[
 ['1.1','26 décembre 2026','Des critiques détaillées',['L’effet de ton coup, ses risques et comment faire mieux.']],
 ['1.0','26 décembre 2026','Le premier jeu',['Odin contre des adversaires simulés : trois niveaux, de 2 à 6 joueurs, avec un coach.']]];
 const FAQ=[
-['Jouer seul','Touche Solo sur l’affiche d’un jeu. Le bouton de réglages, en haut à droite de la partie, change le nombre d’adversaires, leur niveau et l’aide du coach.'],
+['Jouer seul','Touche Solo sur l’affiche d’un jeu. Le bouton de réglages, en haut à droite de la partie, change les joueurs, leur niveau, l’aide du coach et, pour la belote et le tarot, les règles de la partie.'],
+['Choisir le niveau de chaque adversaire','Dans les réglages d’une partie en solo, règle chaque adversaire sur Facile, Moyen ou Difficile. La jauge te montre le niveau moyen de la table. En ligne, celui qui a créé la partie peut le faire pour chaque Viking.'],
 ['Être aidé pendant la partie','Dans les réglages d’une partie en solo, choisis « Aide avant » pour voir le meilleur coup avant de jouer, ou « Critique après » pour le faire juger ensuite. Dans Odin, l’aide ajoute un bilan en fin de manche.'],
 ['Jouer en ligne avec des amis','Touche En ligne sur l’affiche d’un jeu, puis « Créer une partie ». Envoie le lien, ou touche Inviter à côté d’un ami de ta liste. Chacun joue sur son téléphone. Des Vikings peuvent compléter la table.'],
 ['Ajouter un ami','Dans En ligne, ouvre « Ajouter un ami » et envoie ton lien. Quand il l’ouvre, tu reçois sa demande : il te reste à l’accepter.'],
@@ -38,7 +40,7 @@ function aideVa(o='questions'){aOng=o;go('aide');aideDraw()}
 function aideDraw(){if(tab!=='aide')return;const o=aOng,V=(v,n)=>`<article class="ver"><h3>${v[2]}</h3><p class="fine">Version ${v[0]}, ${v[1]}</p><ul>${v[3].map(x=>`<li>${x}${!OPT.srv&&/^Un formulaire/.test(x)?' Il ouvre très bientôt.':''}</li>`).join('')}</ul></article>`;
  if(o==='nouveautes'){try{localStorage.setItem(NV,VERSIONS[0][0])}catch(e){}aidePoint()}
  $('aidein').innerHTML=(`<div class="seg" role="group" aria-label="Rubrique">${[['questions','Questions'],['nouveautes','Nouveautés'],['ecrire','Nous écrire']].map(([k,t])=>`<button data-ao="${k}" aria-pressed="${o===k}">${t}</button>`).join('')}</div>`+
- (o==='questions'?`<h2>Aide</h2>${FAQ.map(([q,r])=>`<details class="faq"><summary>${q}</summary><p>${r}</p></details>`).join('')}<h3>Règles et astuces</h3><div class="acts">${Object.entries(RULE).map(([g,t])=>`<button data-ar="${t}">${GM[g]?.nom||AVN[t]}</button>`).join('')}</div>`
+ (o==='questions'?`<h2>Aide</h2>${FAQ.map(([q,r])=>`<details class="faq"><summary>${q}</summary><p>${r}</p></details>`).join('')}<h3>Règles et astuces</h3><div class="acts">${Object.entries(RULE).map(([g,t])=>`<button data-ar="${t}">${GM[g].nom}</button>`).join('')}</div>`
  :o==='nouveautes'?`<h2>Nouveautés</h2><div class="vers">${V(VERSIONS[0])}</div><h3>Versions précédentes</h3>${VERSIONS.slice(1).map(v=>V(v)).join('')}<div class="acts"><button class="go" data-ao="ecrire">Proposer une idée</button></div>`
  :!netOK?`<h2>Nous écrire</h2><p>Le formulaire marche sur le site : <a href="${SITE}">${SITE.replace('https://','')}</a></p>`
  :!OPT.srv?'<h2>Nous écrire</h2><p>Le formulaire pour envoyer tes idées et signaler un problème ouvre très bientôt. Reviens vite voir.</p>'

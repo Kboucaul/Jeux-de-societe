@@ -1,0 +1,23 @@
+// vérifie des points précis des règles de la belote et du tarot : node outils/essais-regles.mjs
+import fs from 'fs';const s=['plis.js','belote.js','tarot.js'].map(f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8')).join('\n');const {T,B}=new Function(s+';return {T:TAR,B:BEL}')();
+const eq=(n,a,b)=>console.log(JSON.stringify(a)===JSON.stringify(b)?'ok  ':'RATÉ',n,JSON.stringify(a),JSON.stringify(a)===JSON.stringify(b)?'':JSON.stringify(b));
+const base=(o)=>({...T.deal(4,null,4),phase:'play',pr:0,ct:2,ec:[0,1,2,3,4,5],dog:[0,1,2,3,4,5],trick:[],out:Array(20).fill(-1),...o});
+let S=a=>a.slice().sort((x,y)=>x-y);
+eq('monter à l’atout',S(T.legal(base({hand:[[60,70,75],[],[],[]],trick:[[3,65]],turn:0}),0)),[70,75]);
+eq('sous-couper si pas plus gros',S(T.legal(base({hand:[[60,61,20],[],[],[]],trick:[[2,10],[3,65]]}),0)),[60,61]);
+eq('Excuse toujours permise',S(T.legal(base({hand:[[14,15,30,77],[],[],[]],trick:[[3,20]]}),0)),[14,15,77]);
+eq('Excuse menée : couleur libre',S(T.legal(base({hand:[[14,15,30],[],[],[]],trick:[[3,77]]}),0)),[14,15,30]);
+eq('Excuse menée puis cœur',S(T.legal(base({hand:[[14,30],[],[],[]],trick:[[2,77],[3,20]]}),0)),[14]);
+eq('écart : roi interdit',T.ecartOk([13,0,1,2,3,4,5,6,60],[13,0,1,2,3,4],6),false);
+eq('écart : atout seulement si obligé',[T.ecartOk([13,0,1,2,3,4,5,6,60],[60,0,1,2,3,4],6),T.ecartOk([13,27,0,1,2,3,4,60,61],[60,0,1,2,3,4],6),T.ecartOk([13,27,0,1,2,3,4,56,61],[56,0,1,2,3,4],6)],[false,true,false]);
+let g=T.act(base({hand:[[77],[14],[15],[16]],trick:[],turn:0,nk:[5,5],out:[]}),0,{c:77});for(const[p,c]of[[1,14],[2,15],[3,16]])g=T.act(g,p,{c});eq('Excuse au dernier pli : elle change de camp',[g.tk,g.bo],[[6,12],[0,1]]);
+g=T.act(base({hand:[[13],[14],[15],[16]].map((h,i)=>i?h:[77]),trick:[],turn:0,nk:[17,0],out:[]}),0,{c:77});for(const[p,c]of[[1,14],[2,15],[3,16]])g=T.act(g,p,{c});eq('chelem : l’Excuse menée en dernier gagne',[g.nk,g.bo,g.det.ch],[[18,0],[1,0],200]);
+g=T.act(base({hand:[[56,77],[14,60],[15,61],[16,62]],trick:[],turn:3,nk:[3,3],out:[]}),3,{c:62});g=T.act(g,0,{c:77});eq('Excuse en cours : reste à son camp',(()=>{let h=T.act(T.act(g,1,{c:60}),2,{c:61});return[h.tk,h.bo]})(),[[8,4],[1,0]]);
+eq('petit au bout ×2',T.marque({a2:94,bo:2,n:4,ct:2,pb:0}).x,82);eq('chute + petit au bout défense, garde sans',T.marque({a2:78,bo:2,n:4,ct:3,pb:1}).x,-(25+2)*4-40);eq('poignée au camp gagnant',[T.marque({a2:94,bo:2,n:4,ct:2,po:20}).x,T.marque({a2:80,bo:2,n:4,ct:2,po:20}).x],[82,-72]);eq('chelem annoncé raté',T.marque({a2:94,bo:2,n:4,ct:2,ann:1}).x,-138);
+eq('appel avec 4 rois : une dame',T.appels([13,27,41,55,12]),[26,40,54]);
+const b=(o)=>({...B.deal(4,null),phase:'play',at:1,pr:0,trick:[],...o});
+eq('belote : partenaire maître, pas obligé de couper',S(B.legal(b({hand:[[0,8,9],[],[],[]],trick:[[2,23],[3,20]]}),0)),[0,8,9]);
+eq('belote : couper',S(B.legal(b({hand:[[0,8,9],[],[],[]],trick:[[3,23]]}),0)),[8,9]);
+eq('belote : surcouper',S(B.legal(b({hand:[[0,8,12],[],[],[]],trick:[[2,20],[3,10]]}),0)),[12]);
+eq('belote : monter à l’atout même sur le partenaire',S(B.legal(b({hand:[[8,12],[],[],[]],trick:[[2,10],[3,9]]}),0)),[12]);
+eq('annonces : carré de valets et tierce',B.annonces([4,12,20,28,0,1,2,31],0).map(a=>[a[1],a[3],a[4]]),[[9,200,[4,12,20,28]],[3,20,[0,1,2]]]);

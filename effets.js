@@ -24,15 +24,15 @@ function odinFx(){if($('jeu').hidden)return;const seat=p=>p?$('foes').children[p
  if(G.t.length&&G.phase!=='pick'&&once('oplay',G.last+':'+G.t.join()+':'+G.out.length)){$('mid').querySelectorAll('.card').forEach((c,i)=>fly(c,seat(G.last),i*45));son('carte');if(G.t.length>3)navigator.vibrate?.(30)}
  if(G.net&&G.turn===0&&G.phase==='play'&&once('otour',G.id+G.out.length+G.pass))son('tour')}
 /* --- Cabanga et Papayoo --- */
-function tableFx(t){const g=t.g,n=g.n,seat=p=>p===t.me?($('tdk').hidden?$('tm'):$('tdi')):$('tf').children[(p-t.me-1+n)%n]?.querySelector('.av'),k=g.id+':'+g.out.length;
- if(!g.out.length&&once('tdeal',g.id)){dealIn($('tdi').querySelectorAll('[data-c]'));son('donne')}
- if(g.phase==='over'||g.phase==='fin'){if(once('tfin',g.id)){const w=g.score[t.me]===Math.min(...g.score);if(g.phase==='fin')setTimeout(()=>w?fete():son('perd'),500);else if(t.game==='cabanga'&&!g.hand[t.me].length)setTimeout(()=>son('gagne'),300)}}
+function tableFx(t){const g=t.g,n=g.n,seat=p=>p===t.me?($('tdk').hidden?$('tm'):$('tdi')):$('tf').children[GM[t.game].hi?n-1-(p-t.me+n)%n:(p-t.me-1+n)%n]?.querySelector('.av'),k=g.id+':'+g.out.length;
+ if(!g.out.length&&once('tdeal',g.id+(g.up>=0&&g.phase==='play'?'b':''))){dealIn($('tdi').querySelectorAll('[data-c]'));son('donne')}
+ if(g.phase==='over'||g.phase==='fin'){if(once('tfin',g.id)){const w=g.score[t.me]===topS(t.game,g.score);if(g.phase==='fin')setTimeout(()=>w?fete():son('perd'),500);else if(t.game==='cabanga'&&!g.hand[t.me].length)setTimeout(()=>son('gagne'),300)}}
  if(t.game==='cabanga'){const e=g.ev;if(!e)return;if(once('cplay',k)){fly($('tm').querySelector('.slot.new .cb'),seat(e.p));son('carte')}
   const m=e.thr.reduce((s,x)=>s+x[1].length,0);if(m&&once('cthr',k+':'+m)){const l=$('tm').querySelectorAll('.thr .cb');let i=0,last=e.thr.length-1;e.thr.forEach((x,j)=>x[1].forEach(()=>{if(j===last)fly(l[i],seat(x[0]),60*(i%5),420);i++}));son('cabanga');navigator.vibrate?.([40,40,70])}
   if(!g.w&&e.drew&&once('cdrew',k))setTimeout(()=>onTable(t)&&rise(seat(e.p),`+${pl(e.drew,'carte')}`,e.p===t.me),m?350:150)}
- else if(g.phase!=='ecart'){if(!g.out.length&&once('pgot',g.id)){$('tdi').querySelectorAll('.got').forEach((c,i)=>fly(c,seat((t.me-1+n)%n),i*70,420))}
+ else if(GM[t.game].hi?g.out.length:g.phase!=='ecart'){if(!g.out.length&&once('pgot',g.id)){$('tdi').querySelectorAll('.got').forEach((c,i)=>fly(c,seat((t.me-1+n)%n),i*70,420))}
   if(g.out.length&&once('pplay',k)){const tr=g.trick.length?g.trick:g.last.cards,c=$('tm').querySelectorAll('.trick .pp');fly(c[tr.length-1],seat(tr[tr.length-1][0]));son('carte');
-   if(!g.trick.length&&g.last)setTimeout(()=>{if(!onTable(t))return;const q=g.last;if(q.pts){rise(seat(q.win),`+${q.pts}`,q.win===t.me);son('prend')}},420)}}
+   if(!g.trick.length&&g.last)setTimeout(()=>{if(!onTable(t))return;const q=g.last;if(q.pts){const hi=GM[t.game].hi;rise(seat(q.win),`+${t.game==='tarot'?pts(q.pts/2).replace(',0',''):q.pts}`,hi?GU[t.game].contre(t,q.win):q.win===t.me);son('prend')}},420)}}
  if(t.net&&GF[t.game].todo(g).includes(t.me)&&once('ttour',stampOf(t)))son('tour')}
 /* ---- « à toi de jouer » : le même signe dans les trois jeux ----
    À mon tour, une étiquette dorée se pose sur ma main, qui s'éclaire ; quand j'attends, ma main s'assombrit un peu.

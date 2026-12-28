@@ -27,11 +27,11 @@ exc=carte(96,142,'<rect x="-39" y="-62" width="78" height="124" rx="7" fill="#d8
 ev=lambda a,c:f'<g transform="translate(276 268) rotate({a}) translate(0 -134)">{c}</g>'
 tar='<svg viewBox="0 0 400 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M0 0h400v260H0z" fill="#2563ad"/><circle cx="288" cy="130" r="150" fill="#2c6dba"/><circle cx="288" cy="130" r="112" fill="#3a7dca"/>'+''.join(f'<path d="{q}" transform="translate({x} {y}) rotate({r}) scale({k})" fill="#1c5191"/>' for q,x,y,r,k in((T,178,46,-14,1.7),(D,392,30,14,.7),(H,168,212,-10,.7)))+\
  '<g class="flo f1">'+ev(-28,coul('R',H,.36,'#d3243a'))+ev(28,coul('C',S,.36,'#10292c'))+ev(-14.5,atout(21))+ev(14.5,atout(1))+'</g><g class="flo f2">'+g(276,128,0,1,exc)+'</g></svg>'
-CAD='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2.500"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'
-art=lambda c,s,n,p,k:f'<article class="po po-{c} avr">{s}<div><h2>{n}</h2><p>{p}</p><div class="pb"><button class="cad" disabled>{CAD}À venir</button><button data-rule="{k}">Règles</button></div></div></article>'
-new='<!-- a venir -->\n'+art('b',bel,'Belote','Fais équipe et choisis l’atout. 4 joueurs','belote')+'\n'+art('t',tar,'Tarot','Seul contre tous. 3 à 5 joueurs','tarot')+'\n<!-- /a venir -->'
+art=lambda c,s,n,p,k:f'<article class="po po-{c}">{s}<span class="chip" id="ch-{k}" hidden></span><div><h2>{n}</h2><p>{p}</p><div class="pb"><button class="go" data-solo="{k}" id="so-{k}">Solo</button><button data-net="{k}">En ligne</button><button class="ln" data-rule="{k}">Règles</button></div></div></article>'
+new='<!-- belote et tarot -->\n'+art('b',bel,'Belote','Fais équipe et choisis l’atout. 4 joueurs','belote')+'\n'+art('t',tar,'Tarot','Seul contre tous. 3 à 5 joueurs','tarot')+'\n<!-- /belote et tarot -->'
 x=open('index.html').read()
-if '<!-- a venir -->' in x:x=re.sub(r'<!-- a venir -->.*?<!-- /a venir -->',lambda m:new,x,flags=re.S)
+x=x.replace('a venir -->','belote et tarot -->')
+if '<!-- belote et tarot -->' in x:x=re.sub(r'<!-- belote et tarot -->.*?<!-- /belote et tarot -->',lambda m:new,x,flags=re.S)
 else:
     i=x.index('</article>',x.index('class="po po-p"'))+len('</article>');x=x[:i]+'\n'+new+x[i:]
 open('index.html','w').write(x)

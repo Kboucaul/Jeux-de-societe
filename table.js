@@ -1,43 +1,44 @@
-/* ==== table commune à Cabanga et Papayoo ====
+/* ==== table commune à Cabanga, Papayoo, la belote et le tarot ====
    t = une table : jeu, état g, ma place, noms, réglages. Le même code sert en solo et en ligne. */
 let T=null,runT=0,TS={},ST={};const TK='tablee-solo',TNM=['Toi','Astrid','Bjorn','Freya','Leif','Sigrid','Olaf','Inga'];
 const VQ=['Très bon coup','Bon coup','Coup imprécis','Erreur à retenir'];
-const newSolo=(game,cfg)=>({game,cfg:{...cfg},net:false,me:0,sel:[],names:TNM.slice(0,cfg.opp+1),looks:TLK.slice(0,cfg.opp+1),g:GF[game].deal(cfg.opp+1,null,cfg.goal),verd:null});
+const newSolo=(game,cfg)=>({game,cfg:{...cfg},net:false,me:0,sel:[],names:TNM.slice(0,cfg.opp+1),looks:TLK.slice(0,cfg.opp+1),g:GF[game].deal(cfg.opp+1,null,cfg.goal,cfg.op),verd:null});
+const lvT=(t,p)=>t.net?lvSiege(p):lvDe(t.cfg,p-1);
 const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify({st:ST,...Object.fromEntries(Object.entries(TS).map(([k,t])=>[k,{game:t.game,cfg:t.cfg,g:t.g}]))}))}catch(e){}window.cSale?.()};
 function loadT(){try{const d=JSON.parse(localStorage.getItem(TK)||'{}');ST=d.st||{};for(const k of Object.keys(GF))if(d[k]?.g){const t=d[k],n=t.g.n;GF[k].todo(t.g);TS[k]={...t,net:false,me:0,sel:[],names:TNM.slice(0,n),looks:TLK.slice(0,n),verd:null}}}catch(e){TS={}}}
-function soloOpen(game){if(!TS[game])TS[game]=newSolo(game,{opp:3,level:1,coach:'sans',goal:GM[game].def});saveT();tableOpen(TS[game])}
+function soloOpen(game){if(!TS[game])TS[game]=newSolo(game,{opp:3,level:1,coach:'sans',goal:GM[game].def,op:opDe(game)});saveT();tableOpen(TS[game])}
 function tableOpen(t){T=t;stepT()}
-const stampOf=t=>t.g.id+(t.g.w?'w'+t.g.w.id:t.g.phase==='ecart'?'e':'p'+t.g.out.length);
+const stampOf=t=>t.g.id+(GM[t.game].hi?'a'+t.g.st:t.g.w?'w'+t.g.w.id:t.g.phase==='ecart'?'e':'p'+t.g.out.length);
 /* table en ligne, construite depuis l'état partagé */
 function netTable(){const k=N?mySeat():-1;if(!Z||Z.game==='odin'||Z.phase==='lobby'||!Z.g||k<0){TN=null;return}const nw=!TN||TN.g.id!==Z.g.id;if(nw){TN={sel:[],verd:null};if(ctx==='net')setTimeout(()=>scrollTo(0,0))}
  Object.assign(TN,{game:Z.game,net:true,me:k,g:Z.g,cfg:{level:Z.level,coach:Z.aide?'avant':'sans',goal:Z.goal,opp:Z.g.n-1},names:Z.seats.map((s,i)=>i===k?'Toi':s.name),looks:Z.seats.map(s=>s.l)});
  /* deux joueurs peuvent répondre en même temps : si ma réponse a été devancée, je la renvoie */
  const p=TN.pend;if(p){const ok=()=>TN&&TN.pend===p&&stampOf(TN)===p.st&&GF[TN.game].todo(TN.g).includes(TN.me);if(ok())setTimeout(()=>{if(ok())doAct(TN,TN.me,p.a)},60+Math.random()*260);else TN.pend=null}}
 const onTable=t=>T===t&&!$('table').hidden;
-async function stepT(){const t=T,id=++runT,g=t.g,J=GF[t.game],me=t.me,st=stampOf(t),alive=()=>id===runT&&onTable(t);t.sel=t.sel.filter(c=>g.hand[me].includes(c));
+async function stepT(){const t=T,id=++runT,g=t.g,J=GF[t.game],hi=GM[t.game].hi,me=t.me,st=stampOf(t),alive=()=>id===runT&&onTable(t);t.sel=t.sel.filter(c=>g.hand[me].includes(c));
  const td=J.todo(g);if(t.st!==st){t.st=st;t.an=null;t.t0=Date.now();t.sel=t.game==='cabanga'&&g.w&&td.includes(me)?J.inGap(g,me):[]}
  tableDraw(t);if(!td.length)return;
- if(td.includes(me)&&t.cfg.coach!=='sans'&&t.anS!==st&&!(t.game==='cabanga'&&g.w)){t.anS=st;J.think(J.know(g,me),{ms:g.phase==='ecart'?1500:1100,alive:()=>onTable(t)&&stampOf(t)===st}).then(r=>{if(r&&stampOf(t)===st&&T===t){t.an=r;tableDraw(t)}else if(!r&&t.anS===st)t.anS=''})}
- const b=td.filter(p=>p!==me&&(!t.net||Z.seats[p].bot));if(!b.length)return;const p=b[0],wait=(t.net?rank()*5000:0)+(g.w?450:g.phase==='ecart'?180:t.game==='papayoo'?(g.trick.length?620:g.last?1900:900):g.ev?.thr.length?1900:1150),T1=performance.now();
- const a=await J.bot(g,p,t.cfg.level,alive);if(!a||!alive())return;await new Promise(r=>setTimeout(r,Math.max(0,wait-(performance.now()-T1))));if(alive())doAct(t,p,a)}
+ if(td.includes(me)&&t.cfg.coach!=='sans'&&t.anS!==st&&!(t.game==='cabanga'&&g.w)){t.anS=st;J.think(J.know(g,me),{ms:g.phase==='ecart'||g.phase==='chien'?1500:1100,alive:()=>onTable(t)&&stampOf(t)===st}).then(r=>{if(r&&stampOf(t)===st&&T===t){t.an=r;tableDraw(t)}else if(!r&&t.anS===st)t.anS=''})}
+ const b=td.filter(p=>p!==me&&(!t.net||Z.seats[p].bot));if(!b.length)return;const p=b[0],wait=(t.net?rank()*5000:0)+(g.w?450:g.phase==='ecart'?180:hi&&g.phase!=='play'?(g.phase==='mise'?850:1500):t.game==='papayoo'||hi?(g.trick.length?620:g.last?1900:hi?1500:900):g.ev?.thr.length?1900:1150),T1=performance.now();
+ const a=await J.bot(g,p,lvT(t,p),alive);if(!a||!alive())return;await new Promise(r=>setTimeout(r,Math.max(0,wait-(performance.now()-T1))));if(alive())doAct(t,p,a)}
 function doAct(t,p,a){const J=GF[t.game],st=stampOf(t),multi=t.g.w||t.g.phase==='ecart',g=J.act(t.g,p,a);if(!g)return false;
  if(t.net){if(p===t.me&&multi)t.pend={st,a};commit({g,phase:g.phase==='over'||g.phase==='fin'?g.phase:'play',k:Z.k+1})}
- else{t.g=g;if(g.phase==='fin'){const s=ST[t.game]=ST[t.game]||{},x=s[t.cfg.level]=s[t.cfg.level]||[0,0];x[1]++;if(g.score[t.me]===Math.min(...g.score))x[0]++}saveT();if(T===t)stepT()}return true}
+ else{t.g=g;if(g.phase==='fin'){const s=ST[t.game]=ST[t.game]||{},x=s[t.cfg.level]=s[t.cfg.level]||[0,0];x[1]++;if(g.score[t.me]===topS(t.game,g.score))x[0]++}saveT();if(T===t)stepT()}return true}
 /* mon coup, avec la critique si le coach est là */
-async function mineT(a){const t=T,g=t.g,J=GF[t.game],st=stampOf(t);if(t.busy||!J.todo(g).includes(t.me))return;
- if(t.cfg.coach!=='sans'&&!g.w){let r=t.an;if(!r||g.phase==='ecart'){t.busy=true;tableDraw(t);const same=r&&a.cards&&r[0].cards.slice().sort().join()===a.cards.slice().sort().join();if(!same)r=await J.think(J.know(g,t.me),{ms:700,only:a.cards?[a.cards,...(r?[r[0].cards]:J.sets(g.hand[t.me],a.cards.length).slice(0,3))]:null,alive:()=>stampOf(t)===st});t.busy=false;if(!r||stampOf(t)!==st)return}
+async function mineT(a){const t=T,hi=GM[t.game].hi,g=t.g,J=GF[t.game],st=stampOf(t);if(t.busy||!J.todo(g).includes(t.me))return;
+ if(t.cfg.coach!=='sans'&&!g.w){let r=t.an;if(!r||a.cards||a.c!==undefined&&hi&&!r.some(x=>x.c===a.c)){t.busy=true;tableDraw(t);const same=r&&a.cards&&r[0].cards&&r[0].cards.slice().sort().join()===a.cards.slice().sort().join();if(!same)r=await J.think(J.know(g,t.me),{ms:700,c:a.c,only:a.cards&&a.cards.length?[a.cards,...(r?[r[0].cards]:J.sets(g.hand[t.me],a.cards.length).slice(0,3))]:null,alive:()=>stampOf(t)===st});t.busy=false;if(!r||stampOf(t)!==st)return}
   t.verd=GU[t.game].judge(t,a,r)}
  if(!t.net)t.sel=[];doAct(t,t.me,a)}
 function nextHand(t){if(t.net)return netDeal(t.g.phase==='fin');const n=t.cfg.opp+1;let pv=null;if(t.g.phase!=='fin'){const s=t.g.score.slice();while(s.length<n)s.push(Math.round(t.g.score.reduce((a,b)=>a+b)/t.g.score.length));pv={...t.g,score:s.slice(0,n)}}
- t.names=TNM.slice(0,n);t.looks=TLK.slice(0,n);t.g=GF[t.game].deal(n,pv,t.cfg.goal);t.verd=null;t.sel=[];saveT();stepT()}
+ t.names=TNM.slice(0,n);t.looks=TLK.slice(0,n);t.g=GF[t.game].deal(n,pv,t.cfg.goal,t.cfg.op);t.verd=null;t.sel=[];saveT();stepT()}
 /* en ligne : quelqu'un ne répond plus pendant une phase où tout le monde joue en même temps */
 function tableTick(){const t=TN;if(!t||T!==t)return;const g=t.g;if(g.w&&Date.now()-t.t0>20000+rank()*5000){const p=GF.cabanga.todo(g).find(q=>q!==t.me&&!Z.seats[q].bot);if(p!==undefined)return doAct(t,p,{cards:GF.cabanga.inGap(g,p)})}tableDraw(t)}
 const goneT=t=>t.net?GF[t.game].todo(t.g).filter(p=>p!==t.me&&!Z.seats[p].bot&&!online(Z.seats[p].id)&&Date.now()-N.t0>15000):[];
 const nmT=(t,p)=>t.names[p],vb=(t,p,a,b)=>`${nmT(t,p)==='Toi'?'Tu '+a:nmT(t,p)+' '+b}`;
 /* ---- dessin commun ---- */
-function tableDraw(t){if(!onTable(t))return;const g=t.g,u=GU[t.game],td=GF[t.game].todo(g),me=t.me,fo=document.activeElement?.id,ov=g.phase==='over'||g.phase==='fin',o=[...Array(g.n-1)].map((_,i)=>(me+1+i)%g.n);
+function tableDraw(t){if(!onTable(t))return;const g=t.g,u=GU[t.game],td=GF[t.game].todo(g),me=t.me,fo=document.activeElement?.id,ov=g.phase==='over'||g.phase==='fin',o=[...Array(g.n-1)].map((_,i)=>(me+(GM[t.game].hi?g.n-1-i:1+i))%g.n);
  $('tbg').innerHTML!==u.bg&&($('tbg').innerHTML=u.bg);
- $('tf').className='foes'+(o.length>5?' many':'');$('tf').innerHTML=o.map(p=>`<div class="foe ${td.includes(p)&&!ov?'on':''}">${avatar(t.looks[p])}<div class="tag"><b>${nmT(t,p)}</b><span class="${g.hand[p].length<3?'low':''}">${pl(g.hand[p].length,'carte')}</span>${t.game==='cabanga'?',':''} <span class="nw">${u.sub(t,p)}</span></div></div>`).join('');
+ $('tf').className='foes'+(o.length>5?' many':'');$('tf').innerHTML=o.map(p=>`<div class="foe ${td.includes(p)&&!ov?'on':''}">${avatar(t.looks[p])}<div class="tag"><b>${nmT(t,p)}</b><span class="${g.hand[p].length<3?'low':''}">${pl(g.hand[p].length,'carte')}</span>${t.game==='papayoo'?'':','} <span class="nw">${u.sub(t,p)}</span></div></div>`).join('');
  $('tm').innerHTML=u.mid(t);$('to').hidden=!ov;$('tdk').hidden=ov;$('tc').parentNode.hidden=ov;if(ov)$('toi').innerHTML=overT(t);else{$('tc').innerHTML=coachT(t,td);$('tdi').innerHTML=u.dock(t,td.includes(me)&&!t.busy)}
  if(fo)$(fo)?.focus({preventScroll:true});u.fx?.(t);tableFx(t);const mt=td.includes(me);tour($('tdk'),ov||t.busy?'':mt?'moi':'attente',mt?u.tour(t):'',stampOf(t))}
 const verdH=v=>v?`<div class="verd"><p><b class="v${v.q}">${VQ[v.q]}</b> : ${v.did}</p>${v.txt?`<p>${nb(v.txt)}</p>`:''}</div>`:'';
@@ -46,26 +47,28 @@ function coachT(t,td){const g=t.g,u=GU[t.game],me=t.me,gone=goneT(t),v=verdH(t.v
  if(!td.includes(me))return v+`<h2>${td.length>1?`On attend ${lst(td.map(p=>nmT(t,p)))}`:`${nmT(t,td[0])} réfléchit…`}</h2>`+(v?'':`<p>${u.watch(t)}</p>`);
  if(t.cfg.coach==='sans'||(g.w&&t.game==='cabanga')||t.cfg.coach==='apres')return v+u.ask(t);
  return v+(t.an?u.advice(t,t.an):`<h2>Le coach réfléchit…</h2><p>Je simule la suite de la manche.</p>`)}
-function overT(t){const g=t.g,u=GU[t.game],f=g.phase==='fin',mn=Math.min(...g.score),w=g.score.map((s,i)=>s===mn?i:-1).filter(i=>i>=0),me=t.me;
+const actsT=t=>{const f=t.g.phase==='fin';return`<div class="acts"><button class="go" data-next="1">${f?(t.net?'Rejouer ensemble':'Nouvelle partie'):GM[t.game].hi?'Donne suivante':'Manche suivante'}</button>${t.net&&f?'<button data-next="lobby">Changer de jeu</button>':''}${t.net?Z.seats.filter(x=>!x.bot&&x.id!==N.id&&!friendId(x.id)&&!ME.out.some(o=>o.id===x.id)).map(x=>`<button data-af="${x.id}">Ajouter ${x.name} en ami</button>`).join(''):'<button data-set="1">Joueurs et réglages</button>'}</div>`};
+function overT(t){if(GU[t.game].over)return GU[t.game].over(t);const g=t.g,u=GU[t.game],f=g.phase==='fin',mn=topS(t.game,g.score),w=g.score.map((s,i)=>s===mn?i:-1).filter(i=>i>=0),me=t.me;
  const h=f?(w.includes(me)?(w.length>1?'Victoire partagée !':'Tu gagnes la partie !'):`${lst(w.map(i=>nmT(t,i)))} ${w.length>1?'gagnent':'gagne'} la partie`):u.overTitle(t);
- return`<h2>${h}</h2><p>${u.overSub(t)}</p><div style="margin-top:12px">${g.score.map((s,i)=>[s,i]).sort((a,b)=>a[0]-b[0]).map(([s,i])=>`<div class="res ${i===me?'me':''}"><span class="rav">${avatar(i===me?ME.look:t.looks[i])}${s===mn&&f?CROWN:''}</span><b>${nmT(t,i)}</b><div class="row">${u.overRow(t,i)}</div><b>${s} pt${s>1?'s':''}</b></div>`).join('')}</div>
- <div class="acts"><button class="go" data-next="1">${f?(t.net?'Rejouer ensemble':'Nouvelle partie'):'Manche suivante'}</button>${t.net&&f?'<button data-next="lobby">Changer de jeu</button>':''}${t.net?Z.seats.filter(x=>!x.bot&&x.id!==N.id&&!friendId(x.id)&&!ME.out.some(o=>o.id===x.id)).map(x=>`<button data-af="${x.id}">Ajouter ${x.name} en ami</button>`).join(''):'<button data-set="1">Joueurs et réglages</button>'}</div>`}
+ return`<h2>${h}</h2><p>${u.overSub(t)}</p>${u.overX?.(t)||''}<div style="margin-top:12px">${g.score.map((s,i)=>[s,i]).sort((a,b)=>GM[t.game].hi?b[0]-a[0]:a[0]-b[0]).map(([s,i])=>`<div class="res ${i===me?'me':''}"><span class="rav">${avatar(i===me?ME.look:t.looks[i])}${s===mn&&f?CROWN:''}</span><b>${nmT(t,i)}</b><div class="row">${u.overRow(t,i)}</div><b>${s} pt${Math.abs(s)>1?'s':''}</b></div>`).join('')}</div>
+ ${actsT(t)}`}
 $('table').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!T)return;const d=b.dataset,t=T,g=t.g;
  if(d.next==='lobby')return commit({phase:'lobby',g:null,k:Z.k+1});if(d.next)return nextHand(t);if(d.set)return openTcfg();if(d.af)return askSeat(d.af);
- if(d.sub){const p=+d.sub,st=stampOf(t);b.disabled=true;return void GF[t.game].bot(g,p,t.cfg.level,()=>true).then(a=>{if(a&&stampOf(t)===st&&T===t)doAct(t,p,a)})}
+ if(d.sub){const p=+d.sub,st=stampOf(t);b.disabled=true;return void GF[t.game].bot(g,p,lvT(t,p),()=>true).then(a=>{if(a&&stampOf(t)===st&&T===t)doAct(t,p,a)})}
  GU[t.game].click(t,d)});
 let boomT;function boom(x){const b=$('boom');b.textContent=x;b.className='on';clearTimeout(boomT);boomT=setTimeout(()=>b.className='',1100)}
 /* ---- réglages solo ---- */
 let tcfg=null;
 function openTcfg(){const t=T;if(!t||t.net)return;tcfg={...t.cfg,game:t.game};drawTcfg();$('dlg').showModal()}
-function drawTcfg(){const c=tcfg,G0=GM[c.game],n=c.opp+1,s=ST[c.game]?.[c.level],sg=(k,l,o)=>`<fieldset><legend>${l}</legend><div class="seg">${o.map(([v,x])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k])===String(v)}">${x}</button>`).join('')}</div></fieldset>`;
- $('cfg').innerHTML=`<fieldset><legend>Joueurs</legend><div class="step"><span>${n} : toi et ${lst(TNM.slice(1,n))}</span><span style="white-space:nowrap;flex:none"><button type="button" id="pm" data-p="-1" aria-label="Retirer un joueur" ${n<=G0.min?'disabled':''}>−</button> <b>${n}</b> <button type="button" id="pp" data-p="1" aria-label="Ajouter un joueur" ${n>=G0.max?'disabled':''}>+</button></span></div></fieldset>`
- +sg('level','Difficulté',LV.map((x,i)=>[i,x]))+`<p class="fine">${['Les Vikings se trompent souvent. Parfait pour débuter.','Ils connaissent les bons réflexes.','Ils jouent comme ton coach. Très durs à battre.'][c.level]}${s?` Tes résultats : ${pl(s[0],'victoire')} sur ${pl(s[1],'partie')}.`:''}</p>`
+function drawTcfg(){const c=tcfg,G0=GM[c.game],n=c.opp+1,s=ST[c.game]?.[c.level],fixe=G0.min===G0.max,sg=(k,l,o)=>`<fieldset><legend>${l}</legend><div class="seg">${o.map(([v,x])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k])===String(v)}">${x}</button>`).join('')}</div></fieldset>`;
+ $('cfg').innerHTML=(fixe?`<p>Tu joues avec ${TNM[2]}, contre ${TNM[1]} et ${TNM[3]}.</p>`:`<fieldset><legend>Joueurs</legend><div class="step"><span>${n} : toi et ${lst(TNM.slice(1,n))}</span><span style="white-space:nowrap;flex:none"><button type="button" id="pm" data-p="-1" aria-label="Retirer un joueur" ${n<=G0.min?'disabled':''}>−</button> <b>${n}</b> <button type="button" id="pp" data-p="1" aria-label="Ajouter un joueur" ${n>=G0.max?'disabled':''}>+</button></span></div></fieldset>`)
+ +nivH(c,`Facile : ils se trompent souvent. Moyen : ils ont les bons réflexes. Difficile : ils jouent comme ton coach.${s?` Tes résultats à ce niveau moyen : ${pl(s[0],'victoire')} sur ${pl(s[1],'partie')}.`:''}`)
  +sg('coach','Aide',[['avant','Aide avant'],['apres','Critique après'],['sans','Aucune']])+`<p class="fine">${{avant:'Le coach donne le meilleur coup et les chiffres avant que tu joues.',apres:'Tu joues d’abord, le coach juge ensuite ton coup.',sans:'Aucun conseil.'}[c.coach]}</p>`
- +sg('goal','Fin de partie',G0.goals)+(n!==T.g.n||c.goal!==T.g.goal?'<p class="fine">Avec « Appliquer », ce changement commence à la prochaine manche.</p>':'')}
-function tcfgClick(b){const d=b.dataset,i=b.id;if(d.p)tcfg.opp+=+d.p;else tcfg[d.k]=d.k==='coach'?d.v:+d.v;drawTcfg();(i?$(i):document.querySelector(`#cfg [data-k="${d.k}"][aria-pressed=true]`))?.focus()}
+ +sg('goal','Fin de partie',G0.goals)+(opH(c.game,c.op)?`<fieldset><legend>Règles</legend>${opH(c.game,c.op)}</fieldset>`:'')+(n!==T.g.n||c.goal!==T.g.goal||T.g.op&&JSON.stringify(opDe(c.game,c.op))!==JSON.stringify(opDe(c.game,T.g.op))?'<p class="fine">Avec « Appliquer », ce changement commence à la prochaine manche.</p>':'')}
+function tcfgClick(b){const d=b.dataset,i=b.id;if(d.lv){nivMet(tcfg,d);drawTcfg();return nivFoc(b,$('cfg'))}if(d.p)tcfg.opp+=+d.p;else tcfg[d.k]=d.k==='coach'?d.v:+d.v;drawTcfg();(i?$(i):document.querySelector(`#cfg [data-k="${d.k}"][aria-pressed=true]`))?.focus()}
 function tcfgStart(){const c=tcfg,g=c.game;$('dlg').close();delete c.game;TS[g]=newSolo(g,c);saveT();scrollTo(0,0);tableOpen(TS[g])}
 function tcfgUse(){const c=tcfg;$('dlg').close();delete c.game;T.cfg=c;T.anS='';T.st='';if(c.coach==='sans')T.verd=null;saveT();stepT()}
+$('cfg').addEventListener('change',e=>{const k=e.target.dataset.op;if(!k||!tcfg)return;tcfg.op={...opDe(tcfg.game,tcfg.op),[k]:e.target.checked?1:0};drawTcfg();$('cfg').querySelector(`[data-op=${k}]`).focus()});
 /* ==== interface Cabanga ==== */
 const GU={};{
 const CN=['rouge','bleu','violet','jaune'],SY=['<path d="M12 1c1 5 7 7 7 13a7 7 0 01-14 0c0-3 2-4 3-7 1 2 2 3 3 3 1-3 0-6 1-9z"/>','<path d="M1 9q3-4 5.500 0t5.500 0 5.500 0 5.500 0v4q-3 4-5.500 0t-5.500 0-5.500 0-5.500 0zM1 16q3-4 5.500 0t5.500 0 5.500 0 5.500 0v4q-3 4-5.500 0t-5.500 0-5.500 0-5.500 0z"/>','<circle cx="12" cy="5" r="4"/><circle cx="18.500" cy="10" r="4"/><circle cx="16" cy="18" r="4"/><circle cx="8" cy="18" r="4"/><circle cx="5.500" cy="10" r="4"/>','<circle cx="12" cy="12" r="5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M4 20l3-3M17 7l3-3" stroke="currentColor" stroke-width="2.4"/>'];
