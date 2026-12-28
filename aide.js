@@ -1,6 +1,7 @@
 /* ==== aide, nouveautés et boîte à idées ==== */
 /* Une ligne par version, la plus récente d'abord. Affichée dans Aide > Nouveautés ; le README reprend la même liste (outils/readme.py). */
 const VERSIONS=[
+['2.10','28 décembre 2026','Belote et tarot à venir',['Deux nouvelles affiches sur l’accueil. Les jeux ouvriront plus tard.','Choisis déjà tes règles : belote et rebelote, annonces, poignées, petit au bout.','Les messages sont maintenant à côté de ton personnage.']],
 ['2.9','28 décembre 2026','Des messages pour tous tes amis',['Écris à un ami hors ligne ou qui n’a pas encore de compte : ton message l’attend.','Les messages s’ouvrent depuis une icône en haut de l’accueil.']],
 ['2.8','28 décembre 2026','Les messages sont ouverts',['Discute avec un ami, ou crée un groupe et donne-lui un nom.','Tu peux supprimer tes messages et signaler ceux qui posent problème.','Il faut un compte pour écrire et pour lire.']],
 ['2.7','27 décembre 2026','Aide et boîte à idées',['Un bouton Aide avec les questions courantes et les nouveautés.','Un formulaire pour nous envoyer une idée ou signaler un problème.','La mention « sans aide » ne s’affiche plus quand les aides sont coupées.','La messagerie entre amis et les groupes sont prêts.']],

@@ -51,6 +51,10 @@ Outil non officiel, d'après les règles publiées. Odin (Helvetiq), Cabanga (Am
 
 `compte.js` : compte par e-mail et mot de passe sur Supabase, dans le même projet que le Cahier du CAP Électricien (un seul compte pour les deux). Le profil de jeu a sa propre table, `jeux_profils`, créée par `supabase/installation.sql`. La clé présente dans `compte.js` est la clé publique : la sécurité vient des règles de la table, chacun ne voit que sa ligne. Les contacts téléphoniques ne sont jamais envoyés.
 
+## Jeux à venir
+
+`avenir.js` : affiches verrouillées de la belote et du tarot, et leurs réglages (gardés sur l'appareil, clé `tablee-avenir`). `python3 outils/affiches.py`, lancé à la racine, redessine les deux affiches dans `index.html`.
+
 ## Aide, idées et messagerie
 
 - `aide.js` : bouton Aide, nouveautés et formulaire. Pour une nouvelle version, ajouter une ligne en tête de `VERSIONS`, puis lancer `python3 outils/readme.py`.
@@ -62,7 +66,15 @@ Outil non officiel, d'après les règles publiées. Odin (Helvetiq), Cabanga (Am
 ## Versions
 
 <!-- versions -->
-**Version actuelle : 2.9** (28 décembre 2026)
+**Version actuelle : 2.10** (28 décembre 2026)
+
+### 2.10 : Belote et tarot à venir
+
+_28 décembre 2026_
+
+- Deux nouvelles affiches sur l’accueil. Les jeux ouvriront plus tard.
+- Choisis déjà tes règles : belote et rebelote, annonces, poignées, petit au bout.
+- Les messages sont maintenant à côté de ton personnage.
 
 ### 2.9 : Des messages pour tous tes amis
 
